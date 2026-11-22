@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MovieRex — Movies in your pocket. Download the Android app.</title>
+  <meta name="description" content="MovieRex is the movie app for Android. Browse trending films, build your watchlist, and get picks you'll actually love. Download the APK free." />
+  <meta name="theme-color" content="#000000" />
+  <meta property="og:title" content="MovieRex — Download for Android" />
+  <meta property="og:description" content="Trending films, watchlists, and picks you'll love. Free APK download." />
+  <meta property="og:image" content="/.netlify/images?url=/img/hero.png&w=1200&fm=jpg" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="nav" id="nav">
+    <a href="#top" class="logo" aria-label="MovieRex home">MOVIE<span>REX</span></a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#install">How to install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="/movierex.apk" class="btn btn-red btn-sm js-download" download>Get the app</a>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <picture class="hero-bg">
+        <source media="(max-width: 700px)" srcset="/.netlify/images?url=/img/hero.png&w=900&fm=webp" />
+        <img src="/.netlify/images?url=/img/hero.png&w=1920&fm=webp" alt="" fetchpriority="high" />
+      </picture>
+      <div class="hero-shade"></div>
+      <div class="hero-inner">
+        <p class="eyebrow"><span class="dot"></span> Now on Android</p>
+        <h1>Unlimited movies.<br />One <em>roaring</em> app.</h1>
+        <p class="lead">Browse what's trending, save a watchlist, and get picks matched to your taste — all in MovieRex.</p>
+        <div class="cta-row">
+          <a href="/movierex.apk" class="btn btn-red btn-lg js-download" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="js-download-label">Download APK</span>
+          </a>
+          <a href="#install" class="btn btn-ghost btn-lg">How to install</a>
+        </div>
+        <p class="meta js-apk-meta">Free · Android 7.0+</p>
+      </div>
+    </section>
+
+    <!-- TRENDING ROW -->
+    <section class="row-section" aria-label="Preview of titles in the app">
+      <h2 class="row-title">Trending on MovieRex</h2>
+      <div class="row" id="trending"></div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+      <div class="features-copy">
+        <h2>Everything you love about movies. <span class="red">Nothing you don't.</span></h2>
+        <ul class="feature-list">
+          <li>
+            <span class="ico">▶</span>
+            <div><h3>Trailers in a tap</h3><p>Preview any title instantly before you decide what to watch tonight.</p></div>
+          </li>
+          <li>
+            <span class="ico">★</span>
+            <div><h3>Picks that get you</h3><p>Rate a few films and MovieRex learns your taste. The more you use it, the sharper it gets.</p></div>
+          </li>
+          <li>
+            <span class="ico">＋</span>
+            <div><h3>Your watchlist, always</h3><p>Save titles for later and pick up right where you left off.</p></div>
+          </li>
+          <li>
+            <span class="ico">⌕</span>
+            <div><h3>Search everything</h3><p>Find films by title, actor, genre, or mood in seconds.</p></div>
+          </li>
+        </ul>
+      </div>
+      <div class="features-art">
+        <img src="/.netlify/images?url=/img/phone.png&w=900&fm=webp" srcset="/.netlify/images?url=/img/phone.png&w=600&fm=webp 600w, /.netlify/images?url=/img/phone.png&w=1100&fm=webp 1100w" sizes="(max-width: 900px) 90vw, 50vw" alt="MovieRex app on a smartphone showing rows of movie posters" loading="lazy" />
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="install" id="install">
+      <h2>Install in under a minute</h2>
+      <p class="sub">MovieRex is distributed directly as an APK. Here's how to get it running on your phone.</p>
+      <ol class="steps">
+        <li><span class="num">1</span><h3>Download</h3><p>Tap <strong>Download APK</strong> on this page from your Android phone.</p></li>
+        <li><span class="num">2</span><h3>Allow the install</h3><p>If asked, allow your browser to <em>install unknown apps</em> in Settings.</p></li>
+        <li><span class="num">3</span><h3>Open the file</h3><p>Open <strong>MovieRex.apk</strong> from your notifications or Downloads and tap Install.</p></li>
+        <li><span class="num">4</span><h3>Press play</h3><p>Launch MovieRex, pick a few favourites, and start exploring.</p></li>
+      </ol>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <h2>Frequently asked questions</h2>
+      <details><summary>Is MovieRex free?</summary><p>Yes. Downloading and using MovieRex is free.</p></details>
+      <details><summary>Which phones are supported?</summary><p>Any Android phone or tablet running Android 7.0 or newer. An iPhone version isn't available yet.</p></details>
+      <details><summary>Why isn't it on the Play Store?</summary><p>MovieRex is distributed directly so we can ship updates faster. The APK on this page is the official build.</p></details>
+      <details><summary>Is it safe to install an APK?</summary><p>Only install APKs from sources you trust. Download MovieRex from this site only, and your phone's built-in protection will still scan it during install.</p></details>
+      <details><summary>How do I update?</summary><p>Download the latest APK from this page and install it over your current version. Your watchlist stays put.</p></details>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final">
+      <h2>Ready to watch?</h2>
+      <p>Get MovieRex on your Android device today.</p>
+      <a href="/movierex.apk" class="btn btn-red btn-lg js-download" download>
+        <span class="js-download-label">Download APK</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="#top" class="logo logo-sm">MOVIE<span>REX</span></a>
+    <p>© <span id="year"></span> MovieRex. All rights reserved.</p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
