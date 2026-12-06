@@ -23,6 +23,15 @@ The download buttons show the file size and update date automatically. If there'
 - `netlify.toml` sets download headers (`Content-Disposition: attachment`, the APK MIME type) and the `/download` redirect.
 - Images are served through the Netlify Image CDN.
 
+## Web client (`/browse/`)
+
+Browse movies, series and anime, their **studios**, and "For you" picks, in the browser. It is a client
+of the MovieRex backend (`first_app/movierex/backend`): set the Netlify environment variable
+`MOVIEREX_API_URL=https://<backend host>` and the build proxies `/api/*` to it, so the backend's
+HttpOnly session cookie (likes, My List) stays first-party.
+
+Locally, with the backend on :48320: `node scripts/dev.mjs` → http://localhost:8888/browse/
+
 ## Run locally
 
 ```bash

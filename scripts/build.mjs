@@ -31,3 +31,15 @@ if (apks.length) {
   console.warn('No .apk file found in the repo root — download button will show "coming soon".')
 }
 fs.writeFileSync(path.join(out, 'apk.json'), JSON.stringify(info, null, 2))
+
+// ---- web client (site/browse/): /api/* is proxied to the MovieRex backend, so the backend's
+// session cookie is first-party (same origin as the site). The backend URL comes from the
+// Netlify environment variable MOVIEREX_API_URL (e.g. https://movierex-api.up.railway.app).
+const api = (process.env.MOVIEREX_API_URL || '').trim().replace(/\/+$/, '')
+if (api) {
+  if (!/^https:\/\/[^\s/]+$/.test(api)) throw new Error(`MOVIEREX_API_URL must be https://host (got "${api}")`)
+  fs.writeFileSync(path.join(out, '_redirects'), `/api/*  ${api}/:splat  200!\n`)
+  console.log(`Web client: /api/* -> ${api}`)
+} else {
+  console.warn('MOVIEREX_API_URL not set: /browse will show "service not reachable".')
+}

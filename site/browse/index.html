@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MovieRex — Browse</title>
+  <meta name="description" content="Browse movies, series and anime, their studios, and picks made for you." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/browse/browse.css" />
+</head>
+<body class="browse">
+  <header class="nav solid">
+    <a href="#/" class="logo" aria-label="MovieRex browse home">MOVIE<span>REX</span></a>
+    <nav class="nav-links">
+      <a href="#/">Home</a>
+      <a href="#/list">My List</a>
+      <a href="/">Get the app</a>
+    </nav>
+    <form class="search" id="search" role="search">
+      <input type="search" name="q" placeholder="Titles, series, anime" aria-label="Search" minlength="2" maxlength="80" />
+    </form>
+  </header>
+
+  <main id="view" aria-live="polite"></main>
+
+  <div class="status" id="status" hidden></div>
+
+  <template id="tpl-card">
+    <a class="card" href="#">
+      <img alt="" loading="lazy" decoding="async" />
+      <span class="card-match" hidden></span>
+      <span class="card-name"></span>
+      <span class="card-sub"></span>
+    </a>
+  </template>
+
+  <script src="/browse/browse.js" type="module"></script>
+</body>
+</html>

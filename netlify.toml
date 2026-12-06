@@ -18,3 +18,13 @@
   from = "/download"
   to = "/movierex.apk"
   status = 302
+
+# Web client (site/browse/): /api/* -> the MovieRex backend is written to dist/_redirects by
+# scripts/build.mjs from the MOVIEREX_API_URL environment variable (Site settings > Environment).
+[[headers]]
+  for = "/browse/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' https: data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; frame-ancestors 'none'"
