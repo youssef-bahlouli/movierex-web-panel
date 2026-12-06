@@ -8,7 +8,7 @@ A static marketing/download site for the MovieRex Android app (serving an APK th
 - `scripts/build.mjs` — the Netlify build command. Copies `site/` into `dist/`, picks the newest `*.apk` in the repo root, copies it to `dist/movierex.apk`, and writes `dist/apk.json` (`{available, originalName, sizeBytes, updatedAt}`).
 - `netlify.toml` — publish dir `dist`, APK download headers, `/download` → `/movierex.apk` redirect, CSP for `/browse/*`.
 - `site/browse/` — the web client (`index.html`, `browse.js`, `browse.css`): For you, rails, search, title pages with **studios**, studio pages, likes / My List. Hash routes `#/title/<id>`, `#/studio/<id>`, `#/search/<q>`, `#/list`.
-- `scripts/dev.mjs` — local preview on :8888 with `/api/*` proxied to the backend (default `http://localhost:48320`).
+- `scripts/dev.mjs` — local preview on :8888 with `/api/*` proxied to the backend (default `http://localhost:48310/movierex`, the opc-remote server).
 
 ## Web client rules
 - It calls only `/api/v1/...` (same origin). `build.mjs` writes `dist/_redirects` (`/api/*` → `MOVIEREX_API_URL`, a Netlify env var, `https://` only), so the backend's HttpOnly session cookie is first-party. Never call the backend cross-origin from the page.

@@ -27,10 +27,10 @@ The download buttons show the file size and update date automatically. If there'
 
 Browse movies, series and anime, their **studios**, and "For you" picks, in the browser. It is a client
 of the MovieRex backend (`first_app/movierex/backend`): set the Netlify environment variable
-`MOVIEREX_API_URL=https://<backend host>` and the build proxies `/api/*` to it, so the backend's
+`MOVIEREX_API_URL=https://<opc-remote host>/movierex` and the build proxies `/api/*` to it, so the backend's
 HttpOnly session cookie (likes, My List) stays first-party.
 
-Locally, with the backend on :48320: `node scripts/dev.mjs` → http://localhost:8888/browse/
+Locally, with the opc-remote server on :48310: `node scripts/dev.mjs` → http://localhost:8888/browse/
 
 ## Run locally
 
