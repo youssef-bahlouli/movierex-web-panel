@@ -17,6 +17,11 @@ execFileSync(process.execPath, [path.join(root, 'scripts', 'build.mjs')], {
 const dist = path.join(root, 'dist')
 const api = new URL(process.env.MOVIEREX_API_URL || 'http://localhost:48310/movierex')
 const port = Number(process.env.PORT || 8888)
+// The /browse/* security headers of netlify.toml, so the CSP is the same as in production.
+const toml = fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8')
+const browseBlock = toml.split('[[headers]]').find((b) => /for\s*=\s*"\/browse\/\*"/.test(b)) || ''
+const browseHeaders = Object.fromEntries([...browseBlock.matchAll(/^\s*([A-Za-z-]+)\s*=\s*"(.*)"\s*$/gm)]
+  .filter(([, k]) => k !== 'for').map(([, k, v]) => [k, v]))
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.apk': 'application/vnd.android.package-archive' }
 
@@ -40,6 +45,7 @@ http.createServer((req, res) => {
   if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404); res.end('not found'); return
   }
-  res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' })
+  res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream',
+    ...(p.startsWith('/browse/') ? browseHeaders : {}) })
   fs.createReadStream(file).pipe(res)
 }).listen(port, () => console.log(`MovieRex site on http://localhost:${port}  (/browse/, API -> ${api.origin})`))

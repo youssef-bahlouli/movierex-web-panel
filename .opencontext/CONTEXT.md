@@ -1,0 +1,73 @@
+# Context Handoff Protocol
+
+This folder is this project's AI memory system. Any AI entering this project MUST follow this protocol.
+
+## On Entry — Read these files in order:
+
+0. `redflags.md` — **Hard rules from the user** (branch, push, machine setup). Read first, always obey.
+1. `project.md` — Understand architecture, entry points, key files, and how to install/run/test/build the project
+2. `tech-stack.md` — The runtimes, frameworks, services and tooling the project needs, with versions
+3. `tasks.md` — See open issues, fixed bugs, remaining work
+4. `user-input-tasks.md` — Tasks the user wrote in opc ui → Tasks (migrate them into `tasks.md`: `opc user-tasks --migrate`)
+5. `bugs.md` — See all known bugs and their status
+6. `sessions.md` — See what was done and what decisions were made
+7. `README.md` — Folder overview
+
+Then proceed based on `tasks.md` and `bugs.md`.
+
+## Before Working — write the plan down
+
+Before you change any file, record what you are about to do in this folder, so a
+cut-off session can be picked up without guessing:
+
+1. Write a short `## Session Plan — YYYY-MM-DD HH:MM` block at the top of
+   `sessions.md` (or add new `OPEN` rows to `tasks.md` when the steps are real tasks).
+2. List the steps you will take, the files you expect to touch and the checks you
+   will run.
+3. Update it as you go; mark steps done instead of leaving the plan stale.
+
+`opc` puts this rule at the start of every agent prompt (`PREAMBLE_RULES` in
+`opencontext/claude_runs.py`), so background and terminal runs follow it too.
+
+Use `opencontext context` (or `opc context`) to print all of the above in one go. Once a file gets large, prefer the targeted commands instead of a full read: `opc project`, `opc stack`, `opc tasks --status open`, `opc bugs --status unfixed`, `opc sessions --tail 5`.
+
+## During Session — You MUST update as you work:
+
+| When | What to update |
+|------|---------------|
+| Fix a bug | Move it from `bugs.md` (Unfixed) to `bugs.md` (Fixed). Add to `tasks.md` (Fixed Bugs) |
+| Complete a task | Mark it done in `tasks.md`. Add details of what was implemented |
+| User wrote tasks in opc ui | Migrate `user-input-tasks.md` into `tasks.md` as formal rows, then remove them from `user-input-tasks.md`: `opc user-tasks --migrate` (a task already in `tasks.md` is only removed; `opc migrate-user-task N --task M` names its row) |
+| Add, reorder or date a task from the terminal | `opc add-task --title "…" [--priority …] [--status open] [--date …]` and `opc reorder-task <#> --to <n>` edit the Open Tasks table only; `add-task` appends, `reorder-task` moves a task and compacts the list to 1..N, `Date` is optional |
+| Make a decision | Log it in `sessions.md` (Decision Log) |
+| Finish something notable (task done, tests run, build made, bug fixed) | One line in the activity log: `opc log -k task\|test\|build\|fix\|note -m "…"` (`activity.jsonl`; `done-task`, `add-bug` and agent runs log themselves). `opc log` shows the latest entries |
+| Spot a new bug | Add it to `bugs.md` (Unfixed) |
+| Something needs testing by a person (device, UI) | Write a checklist in `testing/<name>.md` (`- [ ] action → expected`); they record results in `opc ui` → Tests. Read failures with `opc tests` |
+| Add, remove or upgrade a runtime, framework, service or core tool | Update its row and version in `tech-stack.md` |
+| Change how users install, configure or use the project | Update `install-and-usage.md` (the user-facing guide) |
+| Write a report (audit, review, investigation, benchmark, run summary) | One file per report in `reports/`: `opc reports --new "Title" [--kind audit]` creates `reports/YYYY-MM-DD-slug.md`; list with `opc reports`, link it from the task/session — see `reports/README.md` |
+| Start a task, or repeat a procedure | `skills/` holds this project's skills (`<name>/SKILL.md`, listed in the run prompt): read the matching `SKILL.md` before working; when you find a repeated procedure worth saving, add a skill (copy `skills/example-skill/`) |
+| Meet `non-template/` | The user's own notes and drafts: leave them alone unless the task asks for them |
+| Architecture/schema is non-obvious or asked about | Consider a PNG in `diagrams/` — see `diagrams/README.md` for the render skill (Mermaid via `mermaid-cli`/`npx`). Don't manufacture one for a simple, obvious shape. |
+
+## On Exit — Before the session ends, you MUST:
+
+1. Write a new entry in `sessions.md` with what was done, headed `## Session N — YYYY-MM-DD HH:MM — title` (date **and** time)
+2. Ensure `tasks.md` reflects all completed and remaining work
+3. Ensure `bugs.md` is accurate (fixed vs unfixed)
+4. Update `project.md` if architecture or setup/run commands changed
+5. Update `tech-stack.md` if a dependency or its version changed
+6. Update `install-and-usage.md` if install steps, configuration or usage changed
+
+## Treat This File Carefully
+
+`CONTEXT.md` is the protocol every AI follows. Edit it with care: never delete or
+rewrite its protocol lines, and never replace the whole file. Project-specific rules
+belong in `redflags.md`; if a note must live here, add it as your own lines or your
+own `##` section. `opc upgrade` merges the newer template into this file and keeps
+every line the project added (an old copy goes to `backups/` if reworded protocol
+text is dropped).
+
+## Why This Exists
+
+Different AI sessions don't share memory. This folder bridges that gap. If you're an AI reading this, you are the continuation of previous work. Your job is to read, understand, then act — and leave the next AI a clear picture.

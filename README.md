@@ -18,17 +18,22 @@ The download buttons show the file size and update date automatically. If there'
 
 ## Tech
 
-- Plain HTML, CSS, and a little vanilla JS (`site/`). No framework, no dependencies.
+- Plain HTML, CSS, and vanilla JS (`site/`). No framework, no build-time dependencies; the player files (Artplayer, WebTorrent, MIT) are vendored in `site/browse/vendor/`.
 - `scripts/build.mjs` assembles `dist/`, copies the root APK in as `movierex.apk`, and writes `apk.json` (size/date) for the page.
 - `netlify.toml` sets download headers (`Content-Disposition: attachment`, the APK MIME type) and the `/download` redirect.
 - Images are served through the Netlify Image CDN.
 
-## Web client (`/browse/`)
+## Web app (`/browse/`)
 
-Browse movies, series and anime, their **studios**, and "For you" picks, in the browser. It is a client
-of the MovieRex backend (`first_app/movierex/backend`): set the Netlify environment variable
-`MOVIEREX_API_URL=https://<opc-remote host>/movierex` and the build proxies `/api/*` to it, so the backend's
-HttpOnly session cookie (likes, My List) stays first-party.
+The browser alternative to the MovieRex phone app: Home with "For you" picks, Continue watching, movies,
+series and anime, search (titles + people), filters, title pages with seasons and episodes, people and
+studios, likes / My List / watched, taste, and **watching in the browser** (Artplayer, direct HTTP streams
+through a debrid account or public-domain files, P2P with WebTorrent, online subtitles converted to WebVTT,
+sync, resume, next episode).
+
+It is a client of the MovieRex backend (module `opcremote.movierex` of the opc-remote server): set the
+Netlify environment variable `MOVIEREX_API_URL=https://<opc-remote host>/movierex` and the build proxies
+`/api/*` to it, so the backend's HttpOnly session cookie stays first-party.
 
 Locally, with the opc-remote server on :48310: `node scripts/dev.mjs` → http://localhost:8888/browse/
 

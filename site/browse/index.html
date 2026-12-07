@@ -2,42 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MovieRex — Browse</title>
-  <meta name="description" content="Browse movies, series and anime, their studios, and picks made for you." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>MovieRex — Watch & discover</title>
+  <meta name="description" content="Watch and discover movies, series and anime in your browser: picks made for you, episodes, people, studios, subtitles." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/browse/browse.css" />
 </head>
 <body class="browse">
+  <a class="skip" href="#view">Skip to content</a>
   <header class="nav solid">
-    <a href="#/" class="logo" aria-label="MovieRex browse home">MOVIE<span>REX</span></a>
-    <nav class="nav-links">
-      <a href="#/">Home</a>
-      <a href="#/list">My List</a>
-      <a href="/">Get the app</a>
+    <a href="#/" class="logo" aria-label="MovieRex home">MOVIE<span>REX</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#/" data-nav="home">Home</a>
+      <a href="#/movies" data-nav="movies">Movies</a>
+      <a href="#/series" data-nav="series">Series</a>
+      <a href="#/anime" data-nav="anime">Anime</a>
+      <a href="#/discover" data-nav="discover">Browse</a>
+      <a href="#/list" data-nav="list">My List</a>
     </nav>
     <form class="search" id="search" role="search">
-      <input type="search" name="q" placeholder="Titles, series, anime" aria-label="Search" minlength="2" maxlength="80" />
+      <input type="search" name="q" placeholder="Titles, people, anime  ( / )" aria-label="Search" minlength="2" maxlength="80" autocomplete="off" />
     </form>
+    <button class="icon-btn only-mobile" id="search-open" type="button" aria-label="Search">⌕</button>
+    <a class="icon-btn" href="#/settings" data-nav="settings" aria-label="Settings" title="Settings">⚙</a>
   </header>
 
-  <main id="view" aria-live="polite"></main>
+  <main id="view" aria-live="polite" tabindex="-1"></main>
 
-  <div class="status" id="status" hidden></div>
+  <nav class="tabbar" aria-label="Sections">
+    <a href="#/" data-nav="home"><i>⌂</i><span>Home</span></a>
+    <a href="#/discover" data-nav="discover"><i>☰</i><span>Browse</span></a>
+    <a href="#/list" data-nav="list"><i>＋</i><span>My List</span></a>
+    <a href="#/taste" data-nav="taste"><i>★</i><span>Taste</span></a>
+    <a href="#/settings" data-nav="settings"><i>⚙</i><span>Settings</span></a>
+  </nav>
 
-  <template id="tpl-card">
-    <a class="card" href="#">
-      <img alt="" loading="lazy" decoding="async" />
-      <span class="card-match" hidden></span>
-      <span class="card-name"></span>
-      <span class="card-sub"></span>
-    </a>
-  </template>
+  <div class="status" id="status" role="status" hidden></div>
 
   <script src="/browse/browse.js" type="module"></script>
 </body>

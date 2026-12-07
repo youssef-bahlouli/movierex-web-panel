@@ -7,14 +7,17 @@ A static marketing/download site for the MovieRex Android app (serving an APK th
 - `site/` — source files, copied verbatim to `dist/`: `index.html`, `styles.css`, `app.js`, `favicon.svg`, `img/` (AI-generated hero/phone art).
 - `scripts/build.mjs` — the Netlify build command. Copies `site/` into `dist/`, picks the newest `*.apk` in the repo root, copies it to `dist/movierex.apk`, and writes `dist/apk.json` (`{available, originalName, sizeBytes, updatedAt}`).
 - `netlify.toml` — publish dir `dist`, APK download headers, `/download` → `/movierex.apk` redirect, CSP for `/browse/*`.
-- `site/browse/` — the web client (`index.html`, `browse.js`, `browse.css`): For you, rails, search, title pages with **studios**, studio pages, likes / My List. Hash routes `#/title/<id>`, `#/studio/<id>`, `#/search/<q>`, `#/list`.
-- `scripts/dev.mjs` — local preview on :8888 with `/api/*` proxied to the backend (default `http://localhost:48310/movierex`, the opc-remote server).
+- `site/browse/` — the **web app**, the browser alternative to the mobile app: `index.html`, `browse.css`, `core.js` (API client, session state, prefs, DOM helpers), `browse.js` (views + hash router), `player.js` (watch page), `vendor/` (Artplayer 5.4.0, WebTorrent 1.9.7, MIT, see `vendor/LICENSES.md`). Routes: `#/`, `#/movies|series|anime`, `#/search/<q>`, `#/discover?…`, `#/title/<id>`, `#/watch/<id>[/<season>/<episode>]`, `#/person/<name>`, `#/studio/<id>`, `#/list`, `#/taste`, `#/welcome`, `#/settings`.
+- `scripts/dev.mjs` — local preview on :8888 with `/api/*` proxied to the backend (default `http://localhost:48310/movierex`, the opc-remote server); sends the `/browse/*` headers of `netlify.toml` (same CSP as production). It copies `site/` at start: restart it after edits.
+- `.opencontext/` — the opc notebook of this repo (redflags, tasks, sessions, testing). The backend is **not** here: it is `opcremote.movierex` in `C:\work\my_work\my-tools\opc-remote\server`.
 
 ## Web client rules
 - It calls only `/api/v1/...` (same origin). `build.mjs` writes `dist/_redirects` (`/api/*` → `MOVIEREX_API_URL`, a Netlify env var, `https://` only), so the backend's HttpOnly session cookie is first-party. Never call the backend cross-origin from the page.
 - Writes send `X-MovieRex: 1` (the backend's CSRF check). The page never sees or stores the cookie.
 - No API keys, no recommendation logic in the page: the backend does it.
-- Build DOM with `textContent` / attributes only (no `innerHTML` with API data).
+- Build DOM with `textContent` / attributes only (no `innerHTML` with API data). Use `put(node, …)` (core.js) instead of `replaceChildren` when a part may be null. Artplayer takes HTML strings in `html` / `tooltip`: pass them through `esc()`.
+- Video: direct HTTP first (debrid via `/api/v1/play/go/<ref>`, Internet Archive), WebTorrent only for MP4/WebM. The user's debrid key goes to `PUT /api/v1/me/debrid` once and is never read back or stored in the page.
+- Subtitles come as WebVTT from `/api/v1/subs/file/<ref>.vtt` (the backend converts SRT); local files go in as Blob URLs.
 - Keep it light: rails load when scrolled near, images are lazy.
 
 ## Conventions and decisions

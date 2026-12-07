@@ -1,0 +1,62 @@
+# .opencontext/ — AI Session Handoff System
+
+**Purpose:** Give every AI that enters this project the full context of what happened before, so work continues seamlessly across sessions.
+
+## For Humans
+
+To start a new session, tell the AI:
+
+> Read .opencontext/CONTEXT.md then the other .opencontext/ files in order, then continue based on tasks.md and bugs.md.
+
+The AI will read its memory, understand the project state, and pick up where the last session left off.
+
+## For AIs
+
+This folder is your memory. Read `CONTEXT.md` first — it contains the full protocol. The short version:
+
+1. **Read** all files to understand state
+2. **Update** as you work (tasks, bugs, decisions)
+3. **Write** a session log entry before leaving
+
+The next AI after you will thank you.
+
+## Structure
+
+`init` creates all of this:
+
+```
+.opencontext/
+  redflags.md      ← hard rules from the user (branch, push, machine setup) — read first
+  CONTEXT.md       ← protocol: how AI should read & update these files
+  README.md        ← this file
+  project.md       ← architecture, setup/run commands, key decisions
+  tech-stack.md    ← runtimes, frameworks, services and tooling, with versions
+  tasks.md         ← open/completed tasks
+  user-input-tasks.md ← tasks written by the user in opc ui → Tasks (merge into tasks.md)
+  bugs.md          ← known bugs with locations and status
+  sessions.md      ← session log, most recent sessions first-read
+  activity.jsonl   ← activity log, one JSON line per thing done (`opc log`); pruned to the newest 500
+
+  testing/         ← manual test checklists (`- [ ] action → expected`), one .md per part
+    README.md      ←   the convention; results live next to them in testing/results/*.json
+  attachments/     ← files/images the user attached to an agent task (own folder per task)
+  reports/         ← reports for the user, one dated .md each (`opc reports`)
+    README.md      ←   the naming convention (YYYY-MM-DD-slug.md, `# Title`, Kind:/Status:)
+  skills/          ← this project's skills: <name>/SKILL.md, listed in every run prompt
+    example-skill/ ←   how to write one (`example: true`: never listed in a run prompt)
+  learn/           ← the learn plan: lessons from every finished agent run (`opc learn`)
+    README.md      ←   lessons.jsonl (JSON per run), lessons.md (digest), ai-teaching.md
+
+  archives/        ← archived tasks, bugs, sessions and activity (`opc archive`)
+    README.md      ←   monthly files; never read on entry, grep only
+
+  chat/            ← multi-agent coordination + shared reference docs
+    README.md      ←   explains the two uses below
+    agents.md      ←   who is working on what right now, so sessions don't collide
+    <topic>.md     ←   specs/prompts/notes any AI session can read but doesn't own
+
+  diagrams/        ← PNG architecture/schema diagrams + their .mmd sources
+    README.md      ←   the convention, and how to actually render one
+```
+
+`archives/`, `chat/README.md`/`agents.md`, and `diagrams/` are starter scaffolding — leave them empty/unused if you don't need archiving, multi-agent coordination, or diagrams yet, they cost nothing sitting there.

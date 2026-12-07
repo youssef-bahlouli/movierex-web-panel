@@ -27,4 +27,9 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Content-Security-Policy = "default-src 'self'; img-src 'self' https: data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; frame-ancestors 'none'"
+    # Player (2026-12-06): media-src https: = direct streams (debrid CDNs, archive.org) after the
+    # /api/v1/play/go 302; blob: = WebTorrent (MediaSource) and local subtitle files;
+    # 'unsafe-inline' styles = Artplayer injects its own <style> and inline style attributes (no
+    # script can run from them); connect-src https: wss: = WebTorrent trackers and web seeds.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https: wss: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    Permissions-Policy = "fullscreen=(self), picture-in-picture=(self)"
