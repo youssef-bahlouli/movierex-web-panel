@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "scripts": [
+    {
+      "id": "build",
+      "name": "build",
+      "desc": "scripts/build.mjs",
+      "group": "scripts",
+      "run": {
+        "file": "scripts/build.mjs"
+      }
+    },
+    {
+      "id": "dev",
+      "name": "dev",
+      "desc": "scripts/dev.mjs",
+      "group": "scripts",
+      "run": {
+        "file": "scripts/dev.mjs"
+      }
+    }
+  ]
+}

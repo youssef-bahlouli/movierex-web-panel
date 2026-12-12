@@ -103,7 +103,7 @@ export async function saveTaste(t) {
 // Small, non-secret choices of this browser.
 
 const PREF_KEY = 'mrx.prefs'
-const PREF_DEFAULTS = { subLang: 'eng', autoNext: true, autoSubs: true, p2p: true, volume: 0.9 }
+const PREF_DEFAULTS = { subLang: 'eng', autoNext: true, autoSubs: true, p2p: true, localServer: true, volume: 0.9 }
 
 export const prefs = {
   ...PREF_DEFAULTS,
@@ -123,6 +123,60 @@ export function savePrefs(patch) {
   } catch {
     // private mode: keep them for this page only
   }
+}
+
+// ------------------------------------------------------ local stream server --
+// Spec 2026-12-06 #2: a torrent becomes a direct HTTP stream through debrid *or a local
+// torrent-to-HTTP server like Stremio's*. When the Stremio app runs on this computer, its server
+// (127.0.0.1:11470) streams any torrent source — MKV included — with nothing to set up. Only the
+// info-hash goes to it; it never talks to the MovieRex backend.
+
+export const STREMIO = 'http://127.0.0.1:11470'
+const VIDEO_FILE = /\.(mp4|m4v|mkv|webm|avi|mov)$/i
+let stremioProbe = null
+
+/** True when the user allows it and Stremio's streaming server answers (checked once per page load). */
+export function stremioServer({ fresh = false } = {}) {
+  if (!prefs.localServer) return Promise.resolve(false)
+  if (!stremioProbe || fresh) {
+    stremioProbe = (async () => {
+      const ctl = new AbortController()
+      const timer = setTimeout(() => ctl.abort(), 1500)
+      try {
+        const res = await fetch(`${STREMIO}/settings`, { signal: ctl.signal, credentials: 'omit', cache: 'no-store' })
+        return res.ok
+      } catch {
+        return false
+      } finally {
+        clearTimeout(timer)
+      }
+    })()
+  }
+  return stremioProbe
+}
+
+/**
+ * The local HTTP URL of a torrent source (`infoHash`, `fileIdx`). Without a file index (YTS, The
+ * Pirate Bay), the server opens the torrent and the largest video file is played.
+ */
+export async function stremioUrl(s) {
+  const hash = String(s.infoHash).toLowerCase()
+  if (!/^[0-9a-f]{40}$/.test(hash)) throw new Error('Bad torrent id')
+  let idx = Number.isInteger(s.fileIdx) ? s.fileIdx : null
+  if (idx === null) {
+    const res = await fetch(`${STREMIO}/${hash}/create`, {
+      method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ torrent: { infoHash: hash }, guessFileIdx: {} }),
+    })
+    const j = res.ok ? await res.json().catch(() => ({})) : {}
+    if (Number.isInteger(j.guessedFileIdx)) idx = j.guessedFileIdx
+    else {
+      const files = (j.files || []).map((f, i) => ({ i, name: f.name || f.path || '', length: f.length || 0 }))
+        .filter((f) => VIDEO_FILE.test(f.name)).sort((a, b) => b.length - a.length)
+      idx = files.length ? files[0].i : 0
+    }
+  }
+  return `${STREMIO}/${hash}/${idx}`
 }
 
 // ---------------------------------------------------------------- helpers --

@@ -7,7 +7,7 @@ A static marketing/download site for the MovieRex Android app (serving an APK th
 - `site/` — source files, copied verbatim to `dist/`: `index.html`, `styles.css`, `app.js`, `favicon.svg`, `img/` (AI-generated hero/phone art).
 - `scripts/build.mjs` — the Netlify build command. Copies `site/` into `dist/`, picks the newest `*.apk` in the repo root, copies it to `dist/movierex.apk`, and writes `dist/apk.json` (`{available, originalName, sizeBytes, updatedAt}`).
 - `netlify.toml` — publish dir `dist`, APK download headers, `/download` → `/movierex.apk` redirect, CSP for `/browse/*`.
-- `site/browse/` — the **web app**, the browser alternative to the mobile app: `index.html`, `browse.css`, `core.js` (API client, session state, prefs, DOM helpers), `browse.js` (views + hash router), `player.js` (watch page), `vendor/` (Artplayer 5.4.0, WebTorrent 1.9.7, MIT, see `vendor/LICENSES.md`). Routes: `#/`, `#/movies|series|anime`, `#/search/<q>`, `#/discover?…`, `#/title/<id>`, `#/watch/<id>[/<season>/<episode>]`, `#/person/<name>`, `#/studio/<id>`, `#/list`, `#/taste`, `#/welcome`, `#/settings`.
+- `site/browse/` — the **web app**, the browser alternative to the mobile app: `index.html`, `browse.css`, `core.js` (API client, session state, prefs, DOM helpers), `browse.js` (views + hash router), `player.js` (watch page), `vendor/` (Artplayer 5.4.0, WebTorrent 1.9.7, MIT, see `vendor/LICENSES.md`). Routes: `#/`, `#/movies|series|anime`, `#/search/<q>`, `#/discover?…`, `#/title/<id>`, `#/watch/<id>[/<season>/<episode>]`, `#/person/<name>`, `#/studio/<id>`, `#/keyword/<id>`, `#/list`, `#/taste`, `#/welcome`, `#/settings`.
 - `scripts/dev.mjs` — local preview on :8888 with `/api/*` proxied to the backend (default `http://localhost:48310/movierex`, the opc-remote server); sends the `/browse/*` headers of `netlify.toml` (same CSP as production). It copies `site/` at start: restart it after edits.
 - `.opencontext/` — the opc notebook of this repo (redflags, tasks, sessions, testing). The backend is **not** here: it is `opcremote.movierex` in `C:\work\my_work\my-tools\opc-remote\server`.
 
@@ -16,7 +16,7 @@ A static marketing/download site for the MovieRex Android app (serving an APK th
 - Writes send `X-MovieRex: 1` (the backend's CSRF check). The page never sees or stores the cookie.
 - No API keys, no recommendation logic in the page: the backend does it.
 - Build DOM with `textContent` / attributes only (no `innerHTML` with API data). Use `put(node, …)` (core.js) instead of `replaceChildren` when a part may be null. Artplayer takes HTML strings in `html` / `tooltip`: pass them through `esc()`.
-- Video: direct HTTP first (debrid via `/api/v1/play/go/<ref>`, Internet Archive), WebTorrent only for MP4/WebM. The user's debrid key goes to `PUT /api/v1/me/debrid` once and is never read back or stored in the page.
+- Video: direct HTTP first (debrid via `/api/v1/play/go/<ref>` — the server's shared account or the user's own — and Internet Archive), then torrents through Stremio's local streaming server when it answers at `http://127.0.0.1:11470` (`core.js` `stremioServer` / `stremioUrl`; only the info-hash goes there; CSP allows that origin only), WebTorrent last and only for MP4/WebM. Users never need a key; an own debrid key goes to `PUT /api/v1/me/debrid` once and is never read back or stored in the page.
 - Subtitles come as WebVTT from `/api/v1/subs/file/<ref>.vtt` (the backend converts SRT); local files go in as Blob URLs.
 - Keep it light: rails load when scrolled near, images are lazy.
 

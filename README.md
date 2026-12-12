@@ -28,7 +28,7 @@ The download buttons show the file size and update date automatically. If there'
 The browser alternative to the MovieRex phone app: Home with "For you" picks, Continue watching, movies,
 series and anime, search (titles + people), filters, title pages with seasons and episodes, people and
 studios, likes / My List / watched, taste, and **watching in the browser** (Artplayer, direct HTTP streams
-through a debrid account or public-domain files, P2P with WebTorrent, online subtitles converted to WebVTT,
+with no setup: the server's shared debrid account, Stremio's streaming server when it runs on the computer, public-domain files; P2P with WebTorrent last; online subtitles converted to WebVTT,
 sync, resume, next episode).
 
 It is a client of the MovieRex backend (module `opcremote.movierex` of the opc-remote server): set the

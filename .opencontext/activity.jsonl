@@ -1,1 +1,4 @@
 {"at": "2026-12-06 23:10:54", "kind": "task", "text": "opc init; web app redesign + every mobile use; watch page per player specs (Artplayer 5.4.0, WebTorrent 1.9.7); Session 1", "source": "cli"}
+{"at": "2026-12-08 19:54:21", "kind": "task", "text": "Migrated user task: debrid problem", "source": "ui", "ref": "task #6"}
+{"at": "2026-12-12 11:46:12", "kind": "run", "text": "claude run done: the debrid is not a good idea, figure out a way, for the web panel to… — I checked how the mobile app plays video.", "source": "agent", "ref": "#12-01"}
+{"at": "2026-12-12 13:26:13", "kind": "task", "text": "Session 3: no-setup playback (shared debrid + Stremio local server) + rows/keywords/pickers/YTS+TPB; report 2026-12-12", "source": "cli"}

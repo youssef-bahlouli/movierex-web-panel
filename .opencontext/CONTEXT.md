@@ -27,7 +27,7 @@ cut-off session can be picked up without guessing:
 3. Update it as you go; mark steps done instead of leaving the plan stale.
 
 `opc` puts this rule at the start of every agent prompt (`PREAMBLE_RULES` in
-`opencontext/claude_runs.py`), so background and terminal runs follow it too.
+`opencontext/runs/prompts.py`), so background and terminal runs follow it too.
 
 Use `opencontext context` (or `opc context`) to print all of the above in one go. Once a file gets large, prefer the targeted commands instead of a full read: `opc project`, `opc stack`, `opc tasks --status open`, `opc bugs --status unfixed`, `opc sessions --tail 5`.
 
@@ -42,11 +42,14 @@ Use `opencontext context` (or `opc context`) to print all of the above in one go
 | Make a decision | Log it in `sessions.md` (Decision Log) |
 | Finish something notable (task done, tests run, build made, bug fixed) | One line in the activity log: `opc log -k task\|test\|build\|fix\|note -m "…"` (`activity.jsonl`; `done-task`, `add-bug` and agent runs log themselves). `opc log` shows the latest entries |
 | Spot a new bug | Add it to `bugs.md` (Unfixed) |
+| Add, rename or change a project script (build, test, deploy, seed…) | Keep its entry in `scripts.json` up to date (`id`, `name`, `desc`, `run`, `args`; see `opc scripts` and the guide): it is the project's Run button in `opc ui` → Scripts. Run one with `opc script run <id> --arg key=value` |
 | Something needs testing by a person (device, UI) | Write a checklist in `testing/<name>.md` (`- [ ] action → expected`); they record results in `opc ui` → Tests. Read failures with `opc tests` |
 | Add, remove or upgrade a runtime, framework, service or core tool | Update its row and version in `tech-stack.md` |
 | Change how users install, configure or use the project | Update `install-and-usage.md` (the user-facing guide) |
 | Write a report (audit, review, investigation, benchmark, run summary) | One file per report in `reports/`: `opc reports --new "Title" [--kind audit]` creates `reports/YYYY-MM-DD-slug.md`; list with `opc reports`, link it from the task/session — see `reports/README.md` |
 | Start a task, or repeat a procedure | `skills/` holds this project's skills (`<name>/SKILL.md`, listed in the run prompt): read the matching `SKILL.md` before working; when you find a repeated procedure worth saving, add a skill (copy `skills/example-skill/`) |
+| Add a task or bug by hand | Take the next number after `last_task` / `last_bug` in `config.json` (or use `opc add-task` / `opc add-bug`, which do it): numbers are never reused, archived ones included |
+| The start files get long (`opc check` / `opc tokens` say so) | Move finished history to `archives/`: `opc archive` (keeps recent work) or `opc condense` then `opc condense --apply` and `opc condense --check`; search it with `opc archive --find "words"` |
 | Meet `non-template/` | The user's own notes and drafts: leave them alone unless the task asks for them |
 | Architecture/schema is non-obvious or asked about | Consider a PNG in `diagrams/` — see `diagrams/README.md` for the render skill (Mermaid via `mermaid-cli`/`npx`). Don't manufacture one for a simple, obvious shape. |
 

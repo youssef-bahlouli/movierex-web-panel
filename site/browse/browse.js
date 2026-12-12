@@ -7,6 +7,7 @@
 import {
   api, ready, state, refreshMarks, setMark, setAttr, attrSign, saveTaste, prefs, savePrefs, forget,
   el, put, flash, KIND, card, rail, grid, empty, skeletons, toggle, setProgress, watchHref, epLabel, fmtTime,
+  stremioServer,
 } from './core.js'
 
 const view = document.getElementById('view')
@@ -117,8 +118,12 @@ async function home(kindOnly) {
   const year = new Date().getFullYear()
   if (kinds.includes('movie')) {
     parts.push(rail('Trending movies', list('movie', 'top'), { href: '#/discover?kind=movie' }))
+    // The mobile app's key-less Wikidata rows (the backend caches them half a day).
+    parts.push(rail('Box office', list('movie', 'boxoffice'), { note: 'biggest earners of the last 18 months', hideEmpty: true }))
     if (kindOnly) parts.push(rail(`New in ${year}`, list('movie', 'year', String(year)), { hideEmpty: true }))
     parts.push(rail('Best rated movies', list('movie', 'imdbRating'), { href: '#/discover?kind=movie&sort=rating' }))
+    parts.push(rail('Coming soon', list('movie', 'upcoming'), { hideEmpty: true }))
+    parts.push(rail('Award winners', list('movie', 'awards'), { note: 'Best Picture · Palme d’Or', hideEmpty: true }))
   }
   if (kinds.includes('series')) {
     parts.push(rail('Popular series', list('series', 'top'), { href: '#/discover?kind=series' }))
@@ -231,7 +236,7 @@ async function titlePage(id) {
     keywords.hidden = false
     keywords.replaceChildren(el('p', { class: 'label', text: 'Keywords' }),
       el('div', { class: 'chips' }, r.keywords.slice(0, 24).map((k) => el('span', { class: 'chip-group' },
-        el('a', { class: 'chip', href: `#/search/${encodeURIComponent(k.name)}`, text: k.name }),
+        el('a', { class: 'chip', href: `#/keyword/${encodeURIComponent(k.id)}`, text: k.name, title: `Titles with “${k.name}”` }),
         likeButtons('keyword', attrValue(k.id), k.name, { compact: true })))))
   }).catch(() => {})
 
@@ -353,10 +358,27 @@ async function studioPage(id) {
   put(view, ...header('Studio'), grid(skeletons(12)))
   const p = await api(`/studios/${encodeURIComponent(id)}`)
   setTitle(p.studio.name)
-  put(view, 
+  const kind = p.titles[0]?.kind || 'movie'
+  put(view,
     ...header(p.studio.name, `${p.titles.length} titles, best known first`),
-    el('div', { class: 'actions' }, likeButtons('studio', attrValue(p.studio.id), p.studio.name)),
+    el('div', { class: 'actions' }, likeButtons('studio', attrValue(p.studio.id), p.studio.name),
+      el('a', { class: 'btn btn-ghost btn-sm', href: `#/discover?${new URLSearchParams({ kind, studio: p.studio.id, sn: p.studio.name })}`, text: 'Filter these ›' })),
     grid(p.titles.map((t) => card(t))))
+}
+
+// ------------------------------------------------------------ keyword --
+
+/** "Titles with X", like the app: a Wikidata subject / genre / setting and its movies and series. */
+async function keywordPage(id) {
+  put(view, ...header('Keyword'), grid(skeletons(12)))
+  const p = await api(`/keywords/${encodeURIComponent(id)}`)
+  const name = p.keyword.name
+  setTitle(name)
+  put(view,
+    ...header(`Titles with “${name}”`, `${p.titles.length} movies and series, best known first`),
+    el('div', { class: 'actions' }, likeButtons('keyword', attrValue(p.keyword.id), name),
+      el('a', { class: 'btn btn-ghost btn-sm', href: `#/discover?${new URLSearchParams({ kind: 'movie', keyword: p.keyword.id, kn: name })}`, text: 'Filter these ›' })),
+    p.titles.length ? grid(p.titles.map((t) => card(t))) : empty('No movie or series with this keyword yet.'))
 }
 
 // ------------------------------------------------------------- search --
@@ -424,6 +446,12 @@ async function discoverPage(params) {
   const chipState = new Map()
   for (const g of q.getAll('genre')) chipState.set(g, 1)
   for (const g of q.getAll('without')) chipState.set(g, -1)
+  // Studio / person / keyword narrowing (AND), each { id, name } or absent; names ride along in the
+  // URL (sn / kn) only to show the chosen chip.
+  const narrow = {}
+  if (q.get('studio')) narrow.studio = { id: q.get('studio'), name: q.get('sn') || 'Chosen studio' }
+  if (q.get('person')) narrow.person = { id: q.get('person'), name: q.get('person') }
+  if (q.get('keyword')) narrow.keyword = { id: q.get('keyword'), name: q.get('kn') || 'Chosen keyword' }
 
   const form = el('form', { class: 'filters' })
   const kindSel = el('select', { class: 'select', name: 'kind' }, ['movie', 'series', 'anime'].map((k) => el('option', { value: k, text: KIND[k] })))
@@ -455,7 +483,10 @@ async function discoverPage(params) {
       el('button', { class: 'btn btn-red', type: 'submit', text: 'Apply' })),
     el('p', { class: 'label', text: 'Genres — click to include, again to exclude' }), chips,
     el('label', { class: 'check' }, el('input', { type: 'checkbox', name: 'all', checked: q.get('all') === 'true' }), ' every chosen genre must match'),
-    q.get('studio') || q.get('person') ? el('p', { class: 'muted', text: `Only titles ${q.get('person') ? `with ${q.get('person')}` : 'of the chosen studio'}` }) : null)
+    kind === 'anime' ? null : el('div', { class: 'filter-row pickers' },
+      picker('Studio', 'e.g. Pixar', (s) => api(`/pick?type=studio&q=${encodeURIComponent(s)}`).then((r) => r.results), narrow, 'studio', 'sn'),
+      picker('Person', 'actor, director…', (s) => api(`/people?q=${encodeURIComponent(s)}`).then((r) => r.results.map((p) => ({ id: p.name, ...p }))), narrow, 'person'),
+      picker('Keyword', 'e.g. time travel', (s) => api(`/pick?type=keyword&q=${encodeURIComponent(s)}`).then((r) => r.results), narrow, 'keyword', 'kn')))
   kindSel.addEventListener('change', () => {
     location.hash = `#/discover?kind=${kindSel.value}`
   })
@@ -470,7 +501,17 @@ async function discoverPage(params) {
     }
     for (const [g, s] of chipState) if (s) n.append(s === 1 ? 'genre' : 'without', g)
     if (form.elements.all.checked) n.set('all', 'true')
-    for (const k of ['studio', 'person']) if (q.get(k)) n.set(k, q.get(k))
+    if (kindSel.value !== 'anime') {
+      if (narrow.studio) {
+        n.set('studio', narrow.studio.id)
+        n.set('sn', narrow.studio.name)
+      }
+      if (narrow.person) n.set('person', narrow.person.id)
+      if (narrow.keyword) {
+        n.set('keyword', narrow.keyword.id)
+        n.set('kn', narrow.keyword.name)
+      }
+    }
     location.hash = `#/discover?${n}`
   })
 
@@ -481,6 +522,8 @@ async function discoverPage(params) {
   const load = async () => {
     q.set('page', String(page))
     q.set('kind', kind)
+    q.delete('sn')
+    q.delete('kn')
     const r = await api(`/discover?${q}`)
     if (page === 1) results.replaceChildren()
     results.append(...r.results.map((t) => card(t)))
@@ -494,6 +537,63 @@ async function discoverPage(params) {
     more.disabled = false
   })
   await load()
+}
+
+/**
+ * A typeahead filter field: type ≥ 2 letters → hits from `search` → pick one → a removable chip.
+ * The choice is kept in `into[key]` as { id, name } and applied with the form's Apply.
+ */
+function picker(label, placeholder, search, into, key) {
+  const input = el('input', { class: 'input', type: 'search', placeholder, autocomplete: 'off', spellcheck: 'false', maxlength: 80, 'aria-label': label })
+  const hits = el('div', { class: 'pick-hits', role: 'listbox', hidden: true })
+  const chosen = el('span', { class: 'pick-chosen' })
+  const paint = () => {
+    const c = into[key]
+    input.hidden = !!c
+    chosen.replaceChildren(...(c ? [el('span', { class: 'chip on' }, c.name,
+      el('button', { class: 'chip-x', type: 'button', 'aria-label': `Remove ${c.name}`, text: '×', onclick: () => {
+        delete into[key]
+        paint()
+        input.focus()
+      } }))] : []))
+  }
+  let timer = null
+  let seq = 0
+  input.addEventListener('input', () => {
+    clearTimeout(timer)
+    const text = input.value.trim()
+    if (text.length < 2) {
+      hits.hidden = true
+      return
+    }
+    timer = setTimeout(async () => {
+      const mine = ++seq
+      const found = await search(text).catch(() => [])
+      if (mine !== seq) return // a newer search is on its way
+      hits.replaceChildren(...(found.length ? found.map((h) => {
+        const b = el('button', { class: 'pick-hit', type: 'button', role: 'option' }, el('strong', { text: h.name }), h.description ? el('small', { text: h.description }) : null)
+        // mousedown: runs before the input's blur hides the list
+        b.addEventListener('mousedown', (e) => {
+          e.preventDefault()
+          into[key] = { id: h.id, name: h.name }
+          input.value = ''
+          hits.hidden = true
+          paint()
+        })
+        return b
+      }) : [el('p', { class: 'muted small', text: 'No match. Check the spelling.' })]))
+      hits.hidden = false
+    }, 300)
+  })
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault() // Enter picks the first hit instead of submitting a half-typed filter
+      hits.querySelector('.pick-hit')?.dispatchEvent(new MouseEvent('mousedown'))
+    } else if (e.key === 'Escape') hits.hidden = true
+  })
+  input.addEventListener('blur', () => setTimeout(() => (hits.hidden = true), 150))
+  paint()
+  return el('div', { class: 'pick' }, el('span', { class: 'pick-label', text: label }), el('div', { class: 'pick-box' }, chosen, input, hits))
 }
 
 // ------------------------------------------------------------- my list --
@@ -624,24 +724,55 @@ const DEBRID_NAMES = { realdebrid: 'Real-Debrid', alldebrid: 'AllDebrid', premiu
 async function settingsPage() {
   setTitle('Settings')
   await ready
-  const d = await api('/me/debrid', { cache: false })
+  const [d, local] = await Promise.all([api('/me/debrid', { cache: false }), stremioServer({ fresh: true })])
   const service = el('select', { class: 'select', name: 'service' }, d.services.map((s) => el('option', { value: s, text: DEBRID_NAMES[s] || s })))
   if (d.service) service.value = d.service
   const key = el('input', { class: 'input', type: 'password', name: 'key', autocomplete: 'off', spellcheck: 'false',
     placeholder: d.service ? `saved key …${d.hint}` : 'API key / token', maxlength: 128 })
-  const form = el('form', { class: 'card-form' },
-    el('h2', { text: 'Direct streaming (debrid)' }),
-    el('p', { class: 'muted', text: 'A browser cannot download torrents. A debrid account turns them into direct HTTP videos that start at once. Your key is stored encrypted on the MovieRex server and is never shown again.' }),
+
+  // How videos play, at a glance: the user only acts when nothing gives direct streams.
+  const row = (ok, title, text, ...extra) => el('div', { class: `how-row ${ok ? 'on' : ''}` },
+    el('span', { class: 'how-dot', 'aria-hidden': 'true', text: ok ? '✓' : '•' }),
+    el('div', {}, el('strong', { text: title }), el('p', { class: 'muted small', text }), ...extra))
+  const localCheck = (() => {
+    const i = el('input', { type: 'checkbox', checked: !!prefs.localServer })
+    i.addEventListener('change', () => {
+      savePrefs({ localServer: i.checked })
+      settingsPage()
+    })
+    return el('label', { class: 'check' }, i, ' Use Stremio’s streaming server when it runs on this computer')
+  })()
+  const how = el('section', { class: 'card-form' }, el('h2', { text: 'How videos play' }),
+    row(!!d.shared || !!d.service, 'Direct streams',
+      d.service ? `Through your own ${DEBRID_NAMES[d.service] || d.service} account (key …${d.hint}).`
+        : d.shared ? 'Ready — provided by MovieRex. Nothing to set up: press Play.'
+          : 'Not offered by this MovieRex server. Free public-domain films still play directly.'),
+    row(local, 'Torrents through Stremio',
+      local ? 'Stremio is running on this computer: every torrent source plays here, MKV included.'
+        : prefs.localServer ? 'Not found. Install the free Stremio app and keep it open: MovieRex streams torrents through its built-in server (127.0.0.1:11470).'
+          : 'Off.',
+      local ? null : el('div', { class: 'actions' },
+        el('a', { class: 'btn btn-dark btn-sm', href: 'https://www.stremio.com/downloads', target: '_blank', rel: 'noopener', text: 'Get Stremio' }),
+        el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: 'Check again', onclick: () => settingsPage() })),
+      localCheck),
+    row(false, 'P2P in the browser (WebTorrent)', 'Last resort: MP4 / WebM only, and only when other browsers share the file.',
+      (() => {
+        const i = el('input', { type: 'checkbox', checked: !!prefs.p2p })
+        i.addEventListener('change', () => savePrefs({ p2p: i.checked }))
+        return el('label', { class: 'check' }, i, ' Show P2P sources')
+      })()))
+
+  const form = el('form', {},
+    el('p', { class: 'muted', text: 'Only if you have a debrid account (Real-Debrid, AllDebrid…) and want MovieRex to use it instead. The key is stored encrypted on the MovieRex server and never shown again.' }),
     el('div', { class: 'filter-row' }, el('label', {}, 'Service', service), el('label', { class: 'grow' }, 'API key', key),
       el('button', { class: 'btn btn-red', type: 'submit', text: 'Save' }),
       d.service ? el('button', { class: 'btn btn-ghost', type: 'button', text: 'Remove', onclick: async () => {
         await api('/me/debrid', { method: 'DELETE', cache: false })
         flash('Debrid account removed')
         settingsPage()
-      } }) : null),
-    el('p', { class: d.service ? 'ok' : 'muted', text: d.service
-      ? `Connected: ${DEBRID_NAMES[d.service] || d.service} (key …${d.hint}).`
-      : 'Not connected: the browser plays public-domain films and P2P sources only.' }))
+      } }) : null))
+  const advanced = el('details', { class: 'card-form advanced', open: !!d.service },
+    el('summary', { text: 'Advanced: use my own debrid account' }), form)
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     if (!key.value.trim()) return flash('Paste the API key first.')
@@ -665,12 +796,12 @@ async function settingsPage() {
     i.addEventListener('change', () => savePrefs({ [k]: i.checked }))
     return el('label', { class: 'check' }, i, ` ${text}`)
   }
-  put(view, ...header('Settings'), form,
+  put(view, ...header('Settings'), how,
     el('section', { class: 'card-form' }, el('h2', { text: 'Player' }),
       el('div', { class: 'filter-row' }, el('label', {}, 'Subtitle language', lang)),
       check('autoSubs', 'Load the best subtitle in my language when a video starts'),
-      check('autoNext', 'Play the next episode automatically'),
-      check('p2p', 'Show P2P sources (WebTorrent in the browser: works only when browser peers share the file)')),
+      check('autoNext', 'Play the next episode automatically')),
+    advanced,
     el('section', { class: 'card-form' }, el('h2', { text: 'Your data' }),
       el('p', { class: 'muted', text: 'Likes, My List, progress and taste live in an anonymous session tied to this browser (a cookie).' }),
       el('div', { class: 'actions' },
@@ -716,6 +847,7 @@ async function route() {
       leave = await watchPage(view, rest[0], rest[1] ? Number(rest[1]) : null, rest[2] ? Number(rest[2]) : null)
     } else if (page === 'person' && arg) await personPage(arg)
     else if (page === 'studio' && arg) await studioPage(arg)
+    else if (page === 'keyword' && arg) await keywordPage(arg)
     else if (page === 'search' && arg) await searchPage(arg)
     else if (page === 'discover') await discoverPage(query)
     else if (page === 'list') await myList()

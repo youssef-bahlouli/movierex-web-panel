@@ -7,7 +7,7 @@ Tasks written in **opc ui** → **Tasks**. The AI agent migrates them into
 ## User Input Tasks
 
 | # | Title | Priority | Status | Details |
-|---|-------|----------|--------|---------|
+|---|---|---|---|---|
 | | | | | |
 
 ## Remaining Work

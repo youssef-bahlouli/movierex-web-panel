@@ -6,9 +6,13 @@
 |---|-------|----------|--------|------|
 | 1 | Verify in a real browser after deploy (testing/web-app.md): debrid key → direct stream plays, subtitles + sync, resume, next episode, phone layout. Not testable here: no debrid account on this machine | high | OPEN | 2026-12-06 |
 | 2 | Check that Torrentio answers from Railway (datacenter IPs are sometimes blocked by Cloudflare): open a title's sources on the live site; if empty, the backend log says "streams from torrentio: …" | high | OPEN | 2026-12-06 |
-| 3 | Mobile features not in the web app yet: Home rows Box office / Coming soon / Award winners (need backend Wikidata queries), filter pickers for keywords / studios / people (only reachable by links now), more stream providers (YTS, apibay, Knaben — Torrentio only). "Did you mean" done 2026-12-06 (MovieRex Session 23: Wikipedia suggestion when < 6 hits) | medium | OPEN | 2026-12-06 |
+| 3 | Mobile features not in the web app yet — done 2026-12-12 (Session 3): Home rows Box office / Coming soon / Award winners, keyword pages, studio / person / keyword filter pickers, YTS + The Pirate Bay sources. Knaben left out on purpose (POST-only API, adds little). "Did you mean" done 2026-12-06. Downloads: not possible in a browser | medium | DONE | 2026-12-12 |
 | 4 | Person pages answer 502 when Wikidata is slow / rate-limited (existing backend behaviour, seen 2026-12-06): show a friendlier retry — done 2026-12-06 (MovieRex Session 23): error box explains Wikidata is slow + Retry | low | DONE | 2026-12-06 |
 | 5 | (heads-up) CSP of /browse is wider for the player: style-src 'unsafe-inline' (Artplayer injects styles), media-src https:, connect-src https: wss: (WebTorrent). Narrow it if WebTorrent is dropped | low | OPEN | 2026-12-06 |
+| 6 | (user, 2026-12-08) **debrid problem**: users should not need a debrid key — done 2026-12-12 (Session 3): server-wide shared debrid account (`MOVIEREX_DEBRID_SERVICE` / `_KEY` on Railway, never sent to clients; own key = Settings → Advanced, wins) + Stremio's local streaming server auto-detected (spec #2 "local torrent-to-HTTP server") + WebTorrent last. Heads-up on account sharing in reports/2026-12-12-web-app-no-setup-playback-and-mobile-parity.md | high | DONE | 2026-12-12 |
+| 7 | (user action) Railway: redeploy opc-remote; to give everyone direct streams set `MOVIEREX_DEBRID_SERVICE` + `MOVIEREX_DEBRID_KEY` (read the heads-up in the 2026-12-12 report first: one-person accounts, ban risk). Then Netlify redeploy (new CSP) | high | OPEN | 2026-12-12 |
+| 8 | Verify in a real browser: testing/web-app.md → "No-setup playback" (shared debrid, Stremio running / not running, Chrome's local-network permission prompt, MKV through Stremio, Firefox / Safari) | high | OPEN | 2026-12-12 |
+| 9 | (idea) Stremio server's HLS transcoding (`/hlsv2/…` + hls.js) would also play HEVC / AC3 releases in any browser; not done (needs hls.js vendored + more testing) | low | OPEN | 2026-12-12 |
 
 ## Completed Tasks
 

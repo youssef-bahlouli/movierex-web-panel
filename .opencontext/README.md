@@ -27,6 +27,7 @@ The next AI after you will thank you.
 ```
 .opencontext/
   redflags.md      ← hard rules from the user (branch, push, machine setup) — read first
+  scripts.json     ← the project's scripts as buttons in opc ui → Scripts (name, desc, command, args); `opc scripts`
   CONTEXT.md       ← protocol: how AI should read & update these files
   README.md        ← this file
   project.md       ← architecture, setup/run commands, key decisions
@@ -36,6 +37,9 @@ The next AI after you will thank you.
   bugs.md          ← known bugs with locations and status
   sessions.md      ← session log, most recent sessions first-read
   activity.jsonl   ← activity log, one JSON line per thing done (`opc log`); pruned to the newest 500
+  config.json      ← task / bug numbering (a number is never reused) and condense settings
+  INSTALL.md       ← how to install / update / remove opc itself
+  install-and-usage.md ← this project's own user guide (install, use, update)
 
   testing/         ← manual test checklists (`- [ ] action → expected`), one .md per part
     README.md      ←   the convention; results live next to them in testing/results/*.json
@@ -47,8 +51,10 @@ The next AI after you will thank you.
   learn/           ← the learn plan: lessons from every finished agent run (`opc learn`)
     README.md      ←   lessons.jsonl (JSON per run), lessons.md (digest), ai-teaching.md
 
-  archives/        ← archived tasks, bugs, sessions and activity (`opc archive`)
-    README.md      ←   monthly files; never read on entry, grep only
+  archives/        ← archived tasks, bugs, sessions and activity (`opc archive`, `opc condense`)
+    README.md      ←   monthly files + *.jsonl records; never read on entry — `opc archive --find`
+  backups/         ← copies made before `opc upgrade` / `opc condense` changed something
+  non-template/    ← the user's own notes and drafts — opc and agents leave them alone
 
   chat/            ← multi-agent coordination + shared reference docs
     README.md      ←   explains the two uses below

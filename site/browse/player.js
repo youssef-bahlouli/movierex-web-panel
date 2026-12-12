@@ -2,15 +2,21 @@
 //
 // Player: Artplayer.js (spec 2026-12-06: native .srt / .ass / .vtt, URL hot-swap, quality
 // switcher). Sources come from the backend, best first:
-//   1. direct HTTP — debrid links (`/play/go/<ref>`, a 302 to the file, bound to this session) and
-//      public-domain Internet Archive files;
-//   2. P2P — a magnet played by WebTorrent in the browser (only MP4 / WebM, only with WebRTC peers).
+//   1. direct HTTP — debrid links (`/play/go/<ref>`, a 302 to the file, bound to this session; the
+//      server's shared account, so users set nothing up, or their own) and public-domain Internet
+//      Archive files;
+//   2. torrents (Torrentio, YTS, The Pirate Bay) — through Stremio's streaming server when it runs
+//      on this computer (the spec's "local torrent-to-HTTP server": a direct HTTP stream again),
+//      else a magnet played by WebTorrent in the browser (only MP4 / WebM, only with WebRTC peers).
 // Subtitles: OpenSubtitles, converted SRT → WebVTT by the backend and served same-origin; or a
 // local .srt / .vtt / .ass file (Blob URL, Artplayer reads it as is).
 // Progress is saved to the session (Continue watching), episodes are marked seen at the end, and
 // the next episode starts by itself (Settings).
 
-import { API, api, ready, state, setMark, prefs, savePrefs, el, put, esc, flash, KIND, fmtSize, fmtTime, epLabel, watchHref, loadScript, empty } from './core.js'
+import {
+  API, api, ready, state, setMark, prefs, savePrefs, el, put, esc, flash, KIND, fmtSize, fmtTime, epLabel, watchHref, loadScript, empty,
+  stremioServer, stremioUrl,
+} from './core.js'
 
 const ARTPLAYER = '/browse/vendor/artplayer-5.4.0.js'
 const WEBTORRENT = '/browse/vendor/webtorrent-1.9.7.min.js'
@@ -42,12 +48,15 @@ export async function watchPage(view, id, season, episode) {
 
   loading.textContent = 'Looking for sources and subtitles… (a first lookup can take a few seconds)'
   const q = isShow ? `?season=${season ?? 1}&episode=${episode}` : ''
-  const [streamsR, subsR, progressR] = await Promise.all([
+  const [streamsR, subsR, progressR, local] = await Promise.all([
     api(`/play/${encodeURIComponent(playId)}/streams${q}`, { cache: false }).catch((e) => ({ error: e.message, streams: [] })),
     api(`/subs/${encodeURIComponent(id)}${q}`).catch(() => ({ results: [] })),
     api('/me/progress', { cache: false }).catch(() => ({ results: [] })),
+    stremioServer(),
   ])
-  const streams = streamsR.streams.filter((s) => s.kind === 'http' || prefs.p2p)
+  /** A torrent the local Stremio server can turn into a direct stream. */
+  const viaLocal = (s) => local && s.kind === 'p2p' && !!s.infoHash
+  const streams = streamsR.streams.filter((s) => s.kind === 'http' || prefs.p2p || viaLocal(s))
   const resume = progressR.results.find((p) => p.title.id === id && (!isShow || (p.season === season && p.episode === episode)))
 
   // ---------------------------------------------------------------- layout --
@@ -64,7 +73,7 @@ export async function watchPage(view, id, season, episode) {
       el('div', { class: 'watch-title' }, el('strong', { text: t.name }), el('small', { text: [KIND[t.kind], label].filter(Boolean).join(' · ') })),
       nextBtn),
     el('div', { class: 'watch-grid' },
-      el('section', { class: 'panel' }, el('h2', { text: 'Sources' }), debridNote(streamsR), sourceList),
+      el('section', { class: 'panel' }, el('h2', { text: 'Sources' }), sourcesNote(streamsR, local), sourceList),
       el('section', { class: 'panel' }, el('h2', { text: 'Subtitles' }), subsBox))))
 
   // ---------------------------------------------------------------- player --
@@ -152,15 +161,19 @@ export async function watchPage(view, id, season, episode) {
     return art
   }
 
-  /** Plays a source: direct HTTP (switch the URL, keep the time) or P2P (WebTorrent into the same video). */
+  /**
+   * Plays a source: direct HTTP or a torrent through the local server (switch the URL, keep the
+   * time), else P2P (WebTorrent into the same video).
+   */
   async function play(s) {
     stopP2P()
     current = s
     tried.add(s)
     paintSources()
     overlay.hidden = true
-    if (s.kind === 'http') {
-      const url = srcUrl(s)
+    if (s.kind === 'http' || viaLocal(s)) {
+      if (viaLocal(s)) flash('Starting the torrent in Stremio on this computer…')
+      const url = s.kind === 'http' ? srcUrl(s) : await stremioUrl(s)
       const fresh = !art
       await ensureArt(url)
       if (!fresh) {
@@ -176,26 +189,35 @@ export async function watchPage(view, id, season, episode) {
   }
 
   function onFail() {
-    const nextSource = streams.find((s) => s.kind === 'http' && !tried.has(s))
+    const nextSource = streams.find((s) => playable(s) && !tried.has(s))
     if (nextSource) {
       flash('This source does not play here. Trying the next one…')
       play(nextSource).catch(() => {})
     } else {
-      showOverlay('This video cannot play in this browser.', streamsR.debrid
+      showOverlay('This video cannot play in this browser.', streamsR.debrid || local
         ? 'Try another source below (MP4 / x264 ones play best), or use the Android app.'
-        : 'Connect a debrid account in Settings for direct streams, or try a P2P source below.')
+        : noDirectHint())
     }
+  }
+
+  /** Sources that start by themselves: direct HTTP, and torrents when the local server runs (not the hopeless ones). */
+  function playable(s) {
+    return s.kind === 'http' || (viaLocal(s) && s.plays !== 'unlikely')
+  }
+
+  function noDirectHint() {
+    return 'Open the Stremio app on this computer (free, it streams torrents to the browser), or add a debrid account in Settings. P2P sources below work only when browser peers share the file.'
   }
 
   // ------------------------------------------------------------------- p2p --
   async function playP2P(s) {
     if (!/\.(mp4|m4v|webm)\b/i.test(s.release || '')) {
-      return showOverlay('This P2P file cannot stream in a browser.', 'Browsers stream MP4 / WebM only (this is MKV / AVI). Pick an MP4 source or connect a debrid account.')
+      return showOverlay('This P2P file cannot stream in a browser.', 'Browsers stream MP4 / WebM only (this is MKV / AVI). Pick an MP4 source, or open the Stremio app on this computer: it plays every torrent here.')
     }
     await ensureArt('')
     await loadScript(WEBTORRENT)
     const WebTorrent = window.WebTorrent
-    if (!WebTorrent?.WEBRTC_SUPPORT) return showOverlay('This browser cannot do WebRTC P2P.', 'Use a debrid account for direct streams.')
+    if (!WebTorrent?.WEBRTC_SUPPORT) return showOverlay('This browser cannot do WebRTC P2P.', noDirectHint())
     wt = new WebTorrent({ maxConns: 40 })
     wt.on('error', (e) => showOverlay('P2P error', e.message || String(e)))
     p2pStats.hidden = false
@@ -207,7 +229,7 @@ export async function watchPage(view, id, season, episode) {
       p2pStats.textContent = `P2P · ${torrent.numPeers} peer${torrent.numPeers === 1 ? '' : 's'} · ↓ ${fmtSize(torrent.downloadSpeed)}/s · ${(torrent.progress * 100).toFixed(1)}%`
       if (!torrent.numPeers && Date.now() - started > P2P_NO_PEER_MS && !torrent.ready) {
         clearInterval(wtTimer)
-        showOverlay('No browser peer shares this file.', 'WebTorrent can only reach peers that speak WebRTC; most public torrents have none. A debrid account gives direct streams.')
+        showOverlay('No browser peer shares this file.', `WebTorrent can only reach peers that speak WebRTC; most public torrents have none. ${noDirectHint()}`)
       }
     }, 1000)
     torrent.on('ready', () => {
@@ -284,7 +306,7 @@ export async function watchPage(view, id, season, episode) {
       const badge = { likely: ['ok', 'Plays in browser'], maybe: ['maybe', 'May play'], unlikely: ['bad', 'Unlikely to play'] }[s.plays] || ['maybe', 'May play']
       const b = el('button', { class: `source${s === current ? ' on' : ''}`, type: 'button', title: s.release || s.name },
         el('span', { class: 'source-top' },
-          el('span', { class: `tag ${s.kind}`, text: s.kind === 'http' ? (s.provider?.startsWith('Internet Archive') ? 'Free' : 'Direct') : 'P2P' }),
+          el('span', { class: `tag ${viaLocal(s) ? 'http' : s.kind}`, text: s.kind === 'http' ? (s.provider?.startsWith('Internet Archive') ? 'Free' : 'Direct') : viaLocal(s) ? 'Stremio' : 'P2P' }),
           s.quality ? el('span', { class: 'tag q', text: s.quality }) : null,
           el('span', { class: `tag ${badge[0]}`, text: badge[1] }),
           s.cached === false ? el('span', { class: 'tag maybe', text: 'Not cached' }) : null),
@@ -374,15 +396,19 @@ export async function watchPage(view, id, season, episode) {
 
   paintSources()
   paintSubs()
-  const first = streams.find((s) => s.kind === 'http' && s.plays !== 'unlikely') || streams.find((s) => s.kind === 'http')
+  // Best first: a direct stream a browser surely decodes, then a torrent through the local server
+  // (the backend's order already puts likely-to-play and well-seeded ones first), then any direct one.
+  const first = streams.find((s) => s.kind === 'http' && s.plays !== 'unlikely')
+    || streams.find((s) => viaLocal(s) && s.plays === 'likely')
+    || streams.find((s) => playable(s))
   if (first) {
     await play(first).catch((e) => showOverlay('Could not start the video', e.message))
   } else {
     await ensureArt('')
     showOverlay(streams.length ? 'No direct source for this title.' : 'No source found.',
       streamsR.debrid
-        ? 'Your debrid service has nothing for it yet. Try another episode or later.'
-        : 'Connect a debrid account in Settings for direct HTTP streams, or try a P2P (MP4) source below.')
+        ? 'The debrid service has nothing for it yet. Try another episode or later.'
+        : noDirectHint())
   }
 
   const onUnload = () => save(true)
@@ -399,10 +425,15 @@ export async function watchPage(view, id, season, episode) {
   }
 }
 
-function debridNote(r) {
-  if (r.debrid) return el('p', { class: 'ok small', text: `Direct streams via your debrid account (${r.debrid}).` })
-  return el('p', { class: 'muted small' }, 'Torrents need a debrid account to play in a browser. ',
-    el('a', { href: '#/settings', class: 'link', text: 'Connect one in Settings' }), '.')
+/** How this browser plays torrents right now, in one line. */
+function sourcesNote(r, local) {
+  if (r.debrid && !r.shared) return el('p', { class: 'ok small', text: `Direct streams via your debrid account (${r.debrid}).` })
+  if (r.debrid) return el('p', { class: 'ok small', text: 'Direct streams ready — nothing to set up.' })
+  if (local) return el('p', { class: 'ok small', text: 'Torrents play through the Stremio app on this computer.' })
+  return el('p', { class: 'muted small' }, 'To play torrents here, open the free ',
+    el('a', { href: 'https://www.stremio.com/downloads', class: 'link', target: '_blank', rel: 'noopener', text: 'Stremio app' }),
+    ' on this computer (MovieRex uses its streaming server), or see ',
+    el('a', { href: '#/settings', class: 'link', text: 'Settings' }), '.')
 }
 
 /** The best direct source of each quality, best quality first (Artplayer's quality switcher). */

@@ -35,3 +35,17 @@ Push the panel (Netlify) and opc-remote (Railway) first. Desktop Chrome / Edge, 
 ## Search & people (Session 2)
 - [ ] Search a typo ("intersteler"): "Did you mean interstellar?" appears under the title and its link searches the fixed word.
 - [ ] Person page while Wikidata is slow: the error says the people source is busy, Retry works.
+
+## No-setup playback (Session 3, 2026-12-12)
+- [ ] Server with `MOVIEREX_DEBRID_SERVICE` + `MOVIEREX_DEBRID_KEY` set: a fresh browser (no key entered) → a popular film starts on a "Direct" source; Sources says "Direct streams ready — nothing to set up"; Settings → How videos play shows Direct streams ✓
+- [ ] Settings → Advanced → own key saved → Sources says "via your debrid account"; remove it → back to the shared one
+- [ ] No shared key, Stremio app running on the computer: Settings shows "Stremio is running" ✓; a film with no direct source starts on a "Stremio" source (Chrome may ask to allow local network access: allow); an MKV source plays in Chrome / Edge
+- [ ] Stremio closed → Settings shows "Not found" + Get Stremio; Check again after opening Stremio → ✓
+- [ ] Firefox and Safari: Stremio sources (mixed content to 127.0.0.1 should be allowed; note if not)
+
+## Rows, keywords, pickers (Session 3)
+- [ ] Home / Movies: Box office, Coming soon, Award winners rows filled
+- [ ] Title page → a keyword chip → "Titles with …" page; Like works; Filter these → Browse with the keyword chip set
+- [ ] Browse & filter: type "pix" in Studio → Pixar → Apply → Pixar films; add Person "Tom Hanks" → only their Pixar films; × removes a chip
+- [ ] Empty result → "Nothing matches" across the page, no "Load more"
+- [ ] A movie's Sources list shows YTS / The Pirate Bay rows when Torrentio lacks them
