@@ -6,7 +6,7 @@
 
 To start a new session, tell the AI:
 
-> Read .opencontext/CONTEXT.md then the other .opencontext/ files in order, then continue based on tasks.md and bugs.md.
+> Read .opencontext/CONTEXT.md then the other .opencontext/ files in order, then continue based on work/tasks.md and work/bugs.md.
 
 The AI will read its memory, understand the project state, and pick up where the last session left off.
 
@@ -32,17 +32,23 @@ The next AI after you will thank you.
   README.md        ← this file
   project.md       ← architecture, setup/run commands, key decisions
   tech-stack.md    ← runtimes, frameworks, services and tooling, with versions
-  tasks.md         ← open/completed tasks
-  user-input-tasks.md ← tasks written by the user in opc ui → Tasks (merge into tasks.md)
-  bugs.md          ← known bugs with locations and status
-  sessions.md      ← session log, most recent sessions first-read
+  business-reqs.md ← the user's business requirements (BR-01, …); agents link to them, never rewrite them
   activity.jsonl   ← activity log, one JSON line per thing done (`opc log`); pruned to the newest 500
-  config.json      ← task / bug numbering (a number is never reused) and condense settings
+  config.json      ← task / bug / feat / requirement numbering (a number is never reused) and condense settings
   INSTALL.md       ← how to install / update / remove opc itself
   install-and-usage.md ← this project's own user guide (install, use, update)
 
-  testing/         ← manual test checklists (`- [ ] action → expected`), one .md per part
-    README.md      ←   the convention; results live next to them in testing/results/*.json
+  work/            ← the working files (opc 1.0)
+    feats.md       ←   every feature (F-012), by section / sub-section, with status, reqs, actors
+    mapping.md     ←   append-only history of feat links to tasks, bugs, tests, sessions, reqs
+    tasks.md       ←   tasks: PLAN → IMPL → TEST → REVIEW → DONE, plus BLOCKED
+    user-input-tasks.md ← tasks written by the user in opc ui → Tasks (merge into tasks.md)
+    bugs.md        ←   known bugs with locations and status
+    sessions.md    ←   session log, most recent sessions first-read
+    testing/       ←   manual test checklists (`- [ ] action → expected`), one .md per part
+      README.md    ←     the convention; each checklist holds its own results block
+    archives/      ←   archived tasks, bugs, sessions and activity (`opc archive`, `opc condense`)
+      README.md    ←     monthly files + *.jsonl records; never read on entry — `opc archive --find`
   attachments/     ← files/images the user attached to an agent task (own folder per task)
   reports/         ← reports for the user, one dated .md each (`opc reports`)
     README.md      ←   the naming convention (YYYY-MM-DD-slug.md, `# Title`, Kind:/Status:)
@@ -51,8 +57,6 @@ The next AI after you will thank you.
   learn/           ← the learn plan: lessons from every finished agent run (`opc learn`)
     README.md      ←   lessons.jsonl (JSON per run), lessons.md (digest), ai-teaching.md
 
-  archives/        ← archived tasks, bugs, sessions and activity (`opc archive`, `opc condense`)
-    README.md      ←   monthly files + *.jsonl records; never read on entry — `opc archive --find`
   backups/         ← copies made before `opc upgrade` / `opc condense` changed something
   non-template/    ← the user's own notes and drafts — opc and agents leave them alone
 
@@ -65,4 +69,4 @@ The next AI after you will thank you.
     README.md      ←   the convention, and how to actually render one
 ```
 
-`archives/`, `chat/README.md`/`agents.md`, and `diagrams/` are starter scaffolding — leave them empty/unused if you don't need archiving, multi-agent coordination, or diagrams yet, they cost nothing sitting there.
+`work/archives/`, `chat/README.md`/`agents.md`, and `diagrams/` are starter scaffolding — leave them empty/unused if you don't need archiving, multi-agent coordination, or diagrams yet, they cost nothing sitting there.
