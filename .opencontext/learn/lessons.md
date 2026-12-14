@@ -1,6 +1,14 @@
 # Lessons — how work got done in this project
 
 Auto-maintained by opc after every finished agent run (newest first, the last 20 runs). The full machine-readable log is `learn/lessons.jsonl` (`opc learn --json`). Skim these before a similar task; they record what was asked, what the agent actually touched, and the result.
+## #12-02 · work on these.... work correctly... · done · 2026-12-14 01:47 · 14.3 min
+- **Asked:** work on these.... work correctly...
+- **Did:** 3 file(s) · 20 command(s) · 74 tool call(s)
+- **Files:** `c:\work\my_work\movierex-web-panel\site\browse\core.js`, `C:\work\my_work\my-tools\opc-remote\server\src\main\java\opcremote\movierex\play\StreamService.java`, `C:\work\my_work\my-tools\opc-remote\server\src\test\java\opcremote\movierex\play\PlaysRuleTest.java`
+- **Commands:** `cd /c/work/my_work/movierex-web-panel; git branch --show-current; git status --short; git log --oneline -5; cat .openco…`; `cd /c/work/my_work/movierex-web-panel/.opencontext; grep -n "^## " sessions.md; ls testing reports; git -C .. show --st…`; `cd /c/work/my_work/movierex-web-panel; (opc tests 2>&1 | head -60) ; grep -nE "\[x\]|\[!\]|FAIL|fail" .opencontext/test…`; `cd /c/work/my_work/movierex-web-panel; grep -rhoE "https://[a-z0-9.-]+\.(netlify\.app|up\.railway\.app)[^ )\"']*" READM…` (+16 more)
+- **Result:** I worked through this project's open high-priority tasks, which are tasks 1, 2, 7 and 8 in `.opencontext/tasks.md`. The main finding is that playing torrents through Stremio, the "no debrid key needed" route from last session, had never worked. It's fixed now. I tested the fix in headless Chrome against a stand-in I wrote, not against the real Stremio app. **Task 2, Torrentio from Railway:** it works. The live backend returns about 60 sources each for a movie, a series episode and an anime epis…
+- **Takeaway:** Done — 3 file(s) · 20 command(s). I worked through this project's open high-priority tasks, which are tasks 1, 2, 7 and 8 in `.opencontext/tasks.md`. The main finding is that playing torrents through Stremio, the "…
+
 ## #12-01 · the debrid is not a good idea, figure out a way, for the web panel to… · done · 2026-12-12 11:46 · 0.8 min
 - **Asked:** the debrid is not a good idea, figure out a way, for the web panel to have movies watched and anime and all the mobile movierex can do
 - **Did:** 0 file(s) · 6 command(s) · 6 tool call(s)

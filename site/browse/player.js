@@ -22,6 +22,8 @@ const ARTPLAYER = '/browse/vendor/artplayer-5.4.0.js'
 const WEBTORRENT = '/browse/vendor/webtorrent-1.9.7.min.js'
 const SAVE_EVERY_MS = 15000
 const P2P_NO_PEER_MS = 30000
+/** A torrent through Stremio that shows no picture after this long: suggest another source. */
+const LOCAL_STALL_MS = 45000
 
 const srcUrl = (s) => (s.src.startsWith('/') ? API + s.src : s.src)
 
@@ -84,6 +86,7 @@ export async function watchPage(view, id, season, episode) {
   let lastSave = 0
   let finished = false
   let upNextTimer = null
+  let localTimer = null
   const tried = new Set()
 
   const progressBody = () => ({
@@ -172,8 +175,16 @@ export async function watchPage(view, id, season, episode) {
     paintSources()
     overlay.hidden = true
     if (s.kind === 'http' || viaLocal(s)) {
-      if (viaLocal(s)) flash('Starting the torrent in Stremio on this computer…')
-      const url = s.kind === 'http' ? srcUrl(s) : await stremioUrl(s)
+      clearTimeout(localTimer)
+      if (viaLocal(s)) {
+        flash('Starting the torrent in Stremio on this computer…')
+        localTimer = setTimeout(() => {
+          if (current === s && art && art.video.readyState < 3) {
+            flash('No picture yet: Stremio is still looking for peers for this torrent. Wait, or pick another source below (more seeders start faster).', true)
+          }
+        }, LOCAL_STALL_MS)
+      }
+      const url = s.kind === 'http' ? srcUrl(s) : stremioUrl(s)
       const fresh = !art
       await ensureArt(url)
       if (!fresh) {
@@ -212,7 +223,7 @@ export async function watchPage(view, id, season, episode) {
   // ------------------------------------------------------------------- p2p --
   async function playP2P(s) {
     if (!/\.(mp4|m4v|webm)\b/i.test(s.release || '')) {
-      return showOverlay('This P2P file cannot stream in a browser.', 'Browsers stream MP4 / WebM only (this is MKV / AVI). Pick an MP4 source, or open the Stremio app on this computer: it plays every torrent here.')
+      return showOverlay('This P2P file cannot stream in a browser.', 'Browsers stream MP4 / WebM only (this is MKV / AVI). Pick an MP4 source, or open the Stremio app on this computer: it streams MKV torrents to the browser too.')
     }
     await ensureArt('')
     await loadScript(WEBTORRENT)
@@ -334,7 +345,7 @@ export async function watchPage(view, id, season, episode) {
   }
 
   async function useSub(s, name) {
-    await ensureArt(current ? srcUrl(current) : '')
+    await ensureArt(current?.kind === 'http' ? srcUrl(current) : current && viaLocal(current) ? stremioUrl(current) : '')
     activeSub = s
     const url = typeof s === 'string' ? s : `${API}/subs/file/${s.ref}.vtt`
     const type = typeof s === 'string' ? (name.split('.').pop() || 'srt').toLowerCase() : 'vtt'
@@ -416,6 +427,7 @@ export async function watchPage(view, id, season, episode) {
   return () => {
     window.removeEventListener('pagehide', onUnload)
     clearInterval(upNextTimer)
+    clearTimeout(localTimer)
     save(true)
     stopP2P()
     if (art) {

@@ -129,10 +129,14 @@ export function savePrefs(patch) {
 // Spec 2026-12-06 #2: a torrent becomes a direct HTTP stream through debrid *or a local
 // torrent-to-HTTP server like Stremio's*. When the Stremio app runs on this computer, its server
 // (127.0.0.1:11470) streams any torrent source — MKV included — with nothing to set up. Only the
-// info-hash goes to it; it never talks to the MovieRex backend.
+// info-hash (and the magnet's trackers) go to it; it never talks to the MovieRex backend.
+//
+// Stremio's server sends CORS headers only to Stremio's own sites, so this page can never read
+// its answers: the probe is a `no-cors` request (it only tells that something answers), and the
+// stream URL is built without asking the server anything. A <video src> needs no CORS (Artplayer
+// sets no crossorigin attribute); hls.js / HLS transcoding would, so it is not possible here.
 
 export const STREMIO = 'http://127.0.0.1:11470'
-const VIDEO_FILE = /\.(mp4|m4v|mkv|webm|avi|mov)$/i
 let stremioProbe = null
 
 /** True when the user allows it and Stremio's streaming server answers (checked once per page load). */
@@ -143,8 +147,10 @@ export function stremioServer({ fresh = false } = {}) {
       const ctl = new AbortController()
       const timer = setTimeout(() => ctl.abort(), 1500)
       try {
-        const res = await fetch(`${STREMIO}/settings`, { signal: ctl.signal, credentials: 'omit', cache: 'no-store' })
-        return res.ok
+        // Opaque answer = the server is there; a network error = nothing listens (or the
+        // browser's local-network permission was refused).
+        await fetch(`${STREMIO}/settings`, { mode: 'no-cors', signal: ctl.signal, credentials: 'omit', cache: 'no-store' })
+        return true
       } catch {
         return false
       } finally {
@@ -157,26 +163,28 @@ export function stremioServer({ fresh = false } = {}) {
 
 /**
  * The local HTTP URL of a torrent source (`infoHash`, `fileIdx`). Without a file index (YTS, The
- * Pirate Bay), the server opens the torrent and the largest video file is played.
+ * Pirate Bay), `-1` makes the server pick the largest video file itself. The magnet's UDP / HTTP
+ * trackers are passed as peer sources (with the DHT): the server's default is the DHT alone,
+ * which finds peers slower.
  */
-export async function stremioUrl(s) {
+export function stremioUrl(s) {
   const hash = String(s.infoHash).toLowerCase()
   if (!/^[0-9a-f]{40}$/.test(hash)) throw new Error('Bad torrent id')
-  let idx = Number.isInteger(s.fileIdx) ? s.fileIdx : null
-  if (idx === null) {
-    const res = await fetch(`${STREMIO}/${hash}/create`, {
-      method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ torrent: { infoHash: hash }, guessFileIdx: {} }),
-    })
-    const j = res.ok ? await res.json().catch(() => ({})) : {}
-    if (Number.isInteger(j.guessedFileIdx)) idx = j.guessedFileIdx
-    else {
-      const files = (j.files || []).map((f, i) => ({ i, name: f.name || f.path || '', length: f.length || 0 }))
-        .filter((f) => VIDEO_FILE.test(f.name)).sort((a, b) => b.length - a.length)
-      idx = files.length ? files[0].i : 0
-    }
+  const idx = Number.isInteger(s.fileIdx) && s.fileIdx >= 0 ? s.fileIdx : -1
+  let trackers = []
+  try {
+    trackers = new URLSearchParams(String(s.magnet || '').replace(/^magnet:\?/i, '')).getAll('tr')
+      .filter((t) => /^(udp|https?):\/\//i.test(t)).slice(0, 20)
+  } catch {
+    // no usable magnet: the DHT alone
   }
-  return `${STREMIO}/${hash}/${idx}`
+  const q = new URLSearchParams()
+  if (trackers.length) {
+    for (const t of trackers) q.append('tr', `tracker:${t}`)
+    q.append('tr', `dht:${hash}`)
+  }
+  const qs = q.toString()
+  return `${STREMIO}/${hash}/${idx}${qs ? `?${qs}` : ''}`
 }
 
 // ---------------------------------------------------------------- helpers --

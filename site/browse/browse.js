@@ -748,7 +748,7 @@ async function settingsPage() {
         : d.shared ? 'Ready — provided by MovieRex. Nothing to set up: press Play.'
           : 'Not offered by this MovieRex server. Free public-domain films still play directly.'),
     row(local, 'Torrents through Stremio',
-      local ? 'Stremio is running on this computer: every torrent source plays here, MKV included.'
+      local ? 'Stremio is running on this computer: torrent sources play here, MKV included (HEVC / AC3 releases only where the browser decodes them).'
         : prefs.localServer ? 'Not found. Install the free Stremio app and keep it open: MovieRex streams torrents through its built-in server (127.0.0.1:11470).'
           : 'Off.',
       local ? null : el('div', { class: 'actions' },

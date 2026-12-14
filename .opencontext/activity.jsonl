@@ -2,3 +2,5 @@
 {"at": "2026-12-08 19:54:21", "kind": "task", "text": "Migrated user task: debrid problem", "source": "ui", "ref": "task #6"}
 {"at": "2026-12-12 11:46:12", "kind": "run", "text": "claude run done: the debrid is not a good idea, figure out a way, for the web panel to… — I checked how the mobile app plays video.", "source": "agent", "ref": "#12-01"}
 {"at": "2026-12-12 13:26:13", "kind": "task", "text": "Session 3: no-setup playback (shared debrid + Stremio local server) + rows/keywords/pickers/YTS+TPB; report 2026-12-12", "source": "cli"}
+{"at": "2026-12-14 01:47:41", "kind": "fix", "text": "Stremio path fixed (CORS: no-cors probe, /<hash>/-1, trackers), stall notice, subtitle crash; live backend checked; headless Chrome with a Stremio stand-in", "source": "cli"}
+{"at": "2026-12-14 01:47:57", "kind": "run", "text": "claude run done: work on these.... — 3 files (core.js, StreamService.java, PlaysRuleTest.java) — I worked through this project's open high-priority tasks, which are tasks 1, 2, 7 and 8 in .opencontext/tasks.md.", "source": "agent", "ref": "#12-02"}

@@ -42,6 +42,9 @@ Push the panel (Netlify) and opc-remote (Railway) first. Desktop Chrome / Edge, 
 - [ ] No shared key, Stremio app running on the computer: Settings shows "Stremio is running" ✓; a film with no direct source starts on a "Stremio" source (Chrome may ask to allow local network access: allow); an MKV source plays in Chrome / Edge
 - [ ] Stremio closed → Settings shows "Not found" + Get Stremio; Check again after opening Stremio → ✓
 - [ ] Firefox and Safari: Stremio sources (mixed content to 127.0.0.1 should be allowed; note if not)
+- [ ] (Session 4) Real Stremio app, a YTS or The Pirate Bay source (no file index) → the largest video of the torrent plays (`/<hash>/-1`), not a sample / .txt
+- [ ] (Session 4) A torrent with few seeders through Stremio → after 45 s with no picture, the banner "No picture yet: Stremio is still looking for peers…" stays until another source is picked
+- [ ] (Session 4, after the Railway redeploy) Frieren S01E01: the "VVC xHE-AAC" release is "Unlikely to play" and does not start first; Interstellar's "Hevc10bit" release shows "HEVC video"
 
 ## Rows, keywords, pickers (Session 3)
 - [ ] Home / Movies: Box office, Coming soon, Award winners rows filled

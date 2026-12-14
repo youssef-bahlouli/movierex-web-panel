@@ -1,5 +1,17 @@
 # Session Log
 
+## Session 4 — 2026-12-14 02:10 — Stremio path fixed (it never worked), plays-in-browser rule, live checks
+
+User: "work on these… work correctly" (attachment: opc ui "Blocked & high-priority work"). This project's open high tasks: #1 / #8 (browser checks), #2 (Torrentio from Railway), #7 (user's redeploy).
+- #2 checked live: the Railway backend answers 60 sources for Interstellar, Frieren S01E01 (series id and AniList id) and Night of the Living Dead (Internet Archive first); subtitles answer. `shared: false`: no shared debrid account is set on Railway, so without Stremio torrents can only play through WebTorrent.
+- **Bug: the Stremio path could never work.** Read in Stremio's own server.js (v4.20.12): CORS headers are sent only to Stremio origins (`*.strem.io`, `*.stremio.com`, …) unless the user sets NO_CORS. So `stremioServer()`'s fetch always failed (Stremio never detected → "No direct source") and `POST /<hash>/create` was blocked. Proven with the old code in headless Chrome: CORS error, "No direct source" overlay.
+- Fix (`site/browse/core.js`): probe with `mode: 'no-cors'` (opaque answer = present); `stremioUrl` is now synchronous and asks the server nothing: `/<hash>/<fileIdx>`, or `/<hash>/-1` (server's GuessFileIdx = largest video) when the source has no index; the magnet's udp / http trackers as `tr=tracker:<url>` + `tr=dht:<hash>` (server default = DHT only). A <video src> needs no CORS (Artplayer sets no crossorigin).
+- `site/browse/player.js`: 45 s "No picture yet…" sticky notice for a stalled Stremio torrent; `useSub` before the player existed called `srcUrl()` on a torrent source (no `src`) → TypeError, fixed. Texts no longer promise "every torrent plays" (`browse.js` Settings, P2P overlay).
+- Backend (opc-remote Session 9, task 40): `plays()` missed "Hevc10bit" and called "VVC xHE-AAC" files likely — Frieren's first auto-pick was a VVC file no browser decodes. Fixed + `PlaysRuleTest`; 102 tests pass.
+- Task #9 (HLS transcoding through Stremio) closed as not possible: hls.js needs CORS.
+- Checks: `node --check`; headless Chrome (production CSP, live backend via a temp proxy) with a stand-in for Stremio's server that copies its CORS rule: movie / series episode / anime episode detect it, start the top torrent through it with trackers, video ready and playing; Stremio absent → clear note + overlay; Archive film plays directly. Stremio's real server was not run (the session's auto-mode check refused a downloaded server.js) → testing/web-app.md, Session 4 lines.
+- Not done: commit / push / Netlify + Railway redeploys (user).
+
 ## Session 1 — 2026-12-06 23:10 — opc notebook, web app = mobile alternative, video player specs, backend play module
 
 Plan (written 22:20, all steps done):
@@ -26,6 +38,7 @@ Fixed during the checks: "null" printed in views (replaceChildren of null → ne
 
 ## Decision Log
 
+- 2026-12-14: Stremio's server is reached without CORS only (no-cors probe, <video src>, `-1` file index); HLS transcoding through it dropped (needs CORS).
 - 2026-12-12: task #6 solved without a user key: server-wide shared debrid account (env vars, never sent to clients; a user's own key wins) + Stremio's local streaming server (the spec's other "Recommended" path, auto-detected at 127.0.0.1:11470). Rejected: a torrent-to-HTTP relay on Railway (bandwidth, fair use, the server would distribute the content).
 - 2026-12-12: Knaben not added (POST-only API, small gain over Torrentio + YTS + TPB).
 
