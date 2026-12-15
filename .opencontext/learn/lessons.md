@@ -1,6 +1,14 @@
 # Lessons — how work got done in this project
 
 Auto-maintained by opc after every finished agent run (newest first, the last 20 runs). The full machine-readable log is `learn/lessons.jsonl` (`opc learn --json`). Skim these before a similar task; they record what was asked, what the agent actually touched, and the result.
+## #12-03 · Backfill the feats of this project (opc 1.0 migration). Do not change… · done · 2026-12-15 02:35 · 2.4 min
+- **Asked:** Backfill the feats of this project (opc 1.0 migration). Do not change any code. 1. Read `.opencontext/project.md`, `.opencontext/business-reqs.md`, `.opencontext/work/tasks.md`, `.opencontext/work/bugs.md`, the checklists in `.opencontext/work/testing/` and the newest sessions in `.opencontext/work/sessions.md` (`opc sessions --tail 5`; search older history with `opc archive --find <words>`). 2. Propose the project's sections and sub-sections (sub-projects, modules) and its feats: what the prod…
+- **Did:** 1 file(s) · 9 command(s) · 10 tool call(s)
+- **Files:** `c:\work\my_work\movierex-web-panel\.opencontext\reports\2026-12-15-feats-backfill.md`
+- **Commands:** `cd /c/work/my_work/movierex-web-panel/.opencontext && ls -R | head -50 && wc -l project.md business-reqs.md work/*.md w…`; `cat project.md business-reqs.md work/tasks.md work/bugs.md work/feats.md work/mapping.md work/testing/README.md work/te…`; `cd /c/work/my_work/movierex-web-panel && opc sessions --tail 5; echo ---; cat .opencontext/work/sessions.md | head -70;…`; `opc add-feat -h; opc link -h; opc reqs; opc bugs; opc tests; opc archive --find "session" 2>&1 | head -30; ls .opencont…` (+5 more)
+- **Result:** **You have 69 links to review in opc ui → Feats.** `opc mapping --review` reports all 69 as inferred and waiting for you. I didn't change any code. Only the notebook changed: `feats.md`, `mapping.md` and `config.json`, all through `opc`, plus the new report. **Feats created (21, all marked `done`, in 2 sections and 8 sub-sections):** - **Download site** - Landing page: F-001, the APK download. - Build & publishing: F-002, the newest APK published on every build. - **Web app** - Discover: F-003…
+- **Takeaway:** Done — 1 file(s) · 9 command(s). **You have 69 links to review in opc ui → Feats.** `opc mapping --review` reports all 69 as inferred and waiting for you. I didn't change any code. Only the notebook changed: `feat…
+
 ## #12-02 · work on these.... work correctly... · done · 2026-12-14 01:47 · 14.3 min
 - **Asked:** work on these.... work correctly...
 - **Did:** 3 file(s) · 20 command(s) · 74 tool call(s)

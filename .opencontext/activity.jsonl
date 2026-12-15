@@ -4,3 +4,25 @@
 {"at": "2026-12-12 13:26:13", "kind": "task", "text": "Session 3: no-setup playback (shared debrid + Stremio local server) + rows/keywords/pickers/YTS+TPB; report 2026-12-12", "source": "cli"}
 {"at": "2026-12-14 01:47:41", "kind": "fix", "text": "Stremio path fixed (CORS: no-cors probe, /<hash>/-1, trackers), stall notice, subtitle crash; live backend checked; headless Chrome with a Stremio stand-in", "source": "cli"}
 {"at": "2026-12-14 01:47:57", "kind": "run", "text": "claude run done: work on these.... — 3 files (core.js, StreamService.java, PlaysRuleTest.java) — I worked through this project's open high-priority tasks, which are tasks 1, 2, 7 and 8 in .opencontext/tasks.md.", "source": "agent", "ref": "#12-02"}
+{"at": "2026-12-15 02:33:32", "kind": "note", "text": "Feat added: F-001 Download the Android app (APK) from the landing page", "source": "cli", "ref": "F-001"}
+{"at": "2026-12-15 02:33:33", "kind": "note", "text": "Feat added: F-002 Newest APK published automatically on every build (apk.json)", "source": "cli", "ref": "F-002"}
+{"at": "2026-12-15 02:33:33", "kind": "note", "text": "Feat added: F-003 Home and Movies / Series / Anime pages with rows (For you, Continue watching, trending, Box office, Coming soon, Award winners)", "source": "cli", "ref": "F-003"}
+{"at": "2026-12-15 02:33:34", "kind": "note", "text": "Feat added: F-004 Search with tabs (movies, series, anime, people) and \"Did you mean\"", "source": "cli", "ref": "F-004"}
+{"at": "2026-12-15 02:33:34", "kind": "note", "text": "Feat added: F-005 Browse & filter (kind, genres include/exclude, years, rating, sort, studio / person / keyword pickers)", "source": "cli", "ref": "F-005"}
+{"at": "2026-12-15 02:33:35", "kind": "note", "text": "Feat added: F-006 Title page (play / resume, actions, trailer, seasons and episodes, More like this)", "source": "cli", "ref": "F-006"}
+{"at": "2026-12-15 02:33:36", "kind": "note", "text": "Feat added: F-007 Person pages (jobs, titles, like / avoid, retry when Wikidata is slow)", "source": "cli", "ref": "F-007"}
+{"at": "2026-12-15 02:33:36", "kind": "note", "text": "Feat added: F-008 Studio and keyword pages (like / avoid, Filter these)", "source": "cli", "ref": "F-008"}
+{"at": "2026-12-15 02:33:40", "kind": "note", "text": "Feat added: F-009 Welcome steps (kinds, anime, genres, like a few titles)", "source": "cli", "ref": "F-009"}
+{"at": "2026-12-15 02:33:41", "kind": "note", "text": "Feat added: F-010 My List, likes, not for me and watched marks", "source": "cli", "ref": "F-010"}
+{"at": "2026-12-15 02:33:41", "kind": "note", "text": "Feat added: F-011 What Rex learned (taste page)", "source": "cli", "ref": "F-011"}
+{"at": "2026-12-15 02:33:42", "kind": "note", "text": "Feat added: F-012 Settings (subtitle language, auto subtitles, auto next, P2P, forget me)", "source": "cli", "ref": "F-012"}
+{"at": "2026-12-15 02:33:42", "kind": "note", "text": "Feat added: F-013 Phone layout (bottom tab bar, fitting title page and player)", "source": "cli", "ref": "F-013"}
+{"at": "2026-12-15 02:33:43", "kind": "note", "text": "Feat added: F-014 Secure same-origin backend access (API proxy, first-party cookie, CSRF header, CSP)", "source": "cli", "ref": "F-014"}
+{"at": "2026-12-15 02:33:43", "kind": "note", "text": "Feat added: F-015 In-browser player (Artplayer: quality switch, auto-try next source, resume, progress, Up next)", "source": "cli", "ref": "F-015"}
+{"at": "2026-12-15 02:33:44", "kind": "note", "text": "Feat added: F-016 Sources list from many providers with plays-in-browser badges (Torrentio, YTS, TPB, Internet Archive)", "source": "cli", "ref": "F-016"}
+{"at": "2026-12-15 02:33:44", "kind": "note", "text": "Feat added: F-017 Direct streams through a debrid account (own key, kept server-side) and Internet Archive", "source": "cli", "ref": "F-017"}
+{"at": "2026-12-15 02:33:45", "kind": "note", "text": "Feat added: F-018 Playback with no setup (server-wide shared debrid account)", "source": "cli", "ref": "F-018"}
+{"at": "2026-12-15 02:33:46", "kind": "note", "text": "Feat added: F-019 Torrents through Stremio's local streaming server (auto-detected)", "source": "cli", "ref": "F-019"}
+{"at": "2026-12-15 02:33:46", "kind": "note", "text": "Feat added: F-020 P2P in the browser with WebTorrent (MP4 / WebM)", "source": "cli", "ref": "F-020"}
+{"at": "2026-12-15 02:33:47", "kind": "note", "text": "Feat added: F-021 Subtitles (OpenSubtitles per language, auto-load, local file, sync)", "source": "cli", "ref": "F-021"}
+{"at": "2026-12-15 02:35:19", "kind": "run", "text": "claude run done: Backfill the feats of this project (opc 1.0 migration). — 1 file (2026-12-15-feats-backfill.md) — You have 69 links to review in opc ui → Feats.", "source": "agent", "ref": "#12-03"}
