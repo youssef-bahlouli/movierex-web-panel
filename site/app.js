@@ -50,4 +50,13 @@ fetch('/apk.json', { cache: 'no-store' })
     const date = new Date(info.updatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
     document.querySelectorAll('.js-download-label').forEach((l) => (l.textContent = `Download APK · ${mb} MB`))
     meta.textContent = `Free · Android 7.0+ · Updated ${date}`
+    // Second format: the x86_64 APK for emulators (discreet link, only when it was published)
+    const emu = (info.variants || []).find((v) => v.abi === 'x86_64')
+    const emuRow = document.querySelector('.js-apk-emulator')
+    if (emu && emuRow) {
+      const link = emuRow.querySelector('.js-emulator-link')
+      link.href = emu.url
+      link.textContent = `Emulator build (x86_64) · ${(emu.sizeBytes / 1048576).toFixed(1)} MB`
+      emuRow.hidden = false
+    }
   })

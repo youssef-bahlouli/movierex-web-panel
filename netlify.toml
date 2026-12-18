@@ -9,6 +9,14 @@
     Content-Disposition = "attachment; filename=\"MovieRex.apk\""
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Second format (2026-12-18): the x86_64 APK for the Android emulator / PCs (phones use /movierex.apk).
+[[headers]]
+  for = "/movierex-emulator.apk"
+  [headers.values]
+    Content-Type = "application/vnd.android.package-archive"
+    Content-Disposition = "attachment; filename=\"MovieRex-emulator.apk\""
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 [[headers]]
   for = "/apk.json"
   [headers.values]
@@ -17,6 +25,11 @@
 [[redirects]]
   from = "/download"
   to = "/movierex.apk"
+  status = 302
+
+[[redirects]]
+  from = "/download-emulator"
+  to = "/movierex-emulator.apk"
   status = 302
 
 # Web client (site/browse/): /api/* -> the MovieRex backend is written to dist/_redirects by

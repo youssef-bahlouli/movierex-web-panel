@@ -5,8 +5,8 @@ A static marketing/download site for the MovieRex Android app (serving an APK th
 
 ## Layout
 - `site/` — source files, copied verbatim to `dist/`: `index.html`, `styles.css`, `app.js`, `favicon.svg`, `img/` (AI-generated hero/phone art).
-- `scripts/build.mjs` — the Netlify build command. Copies `site/` into `dist/`, picks the newest `*.apk` in the repo root, copies it to `dist/movierex.apk`, and writes `dist/apk.json` (`{available, originalName, sizeBytes, updatedAt}`).
-- `netlify.toml` — publish dir `dist`, APK download headers, `/download` → `/movierex.apk` redirect, CSP for `/browse/*`.
+- `scripts/build.mjs` — the Netlify build command. Copies `site/` into `dist/`, publishes **two APK variants, not one**, mapped by file name in the repo root (never by date): `MovieRex.apk` (fallback `MovieRex-arm64-v8a.apk`, phones) → `dist/movierex.apk`, `MovieRex-emulator.apk` (fallback `MovieRex-x86_64.apk`, Android emulator) → `dist/movierex-emulator.apk`; writes `dist/apk.json` = `{available, originalName, sizeBytes, updatedAt, variants: [{abi, label, url, sizeBytes, updatedAt, originalName}]}` (the legacy fields describe the phone APK).
+- `netlify.toml` — publish dir `dist`, APK download headers (both variants), `/download` → `/movierex.apk` and `/download-emulator` → `/movierex-emulator.apk` redirects, CSP for `/browse/*`.
 - `site/browse/` — the **web app**, the browser alternative to the mobile app: `index.html`, `browse.css`, `core.js` (API client, session state, prefs, DOM helpers), `browse.js` (views + hash router), `player.js` (watch page), `vendor/` (Artplayer 5.4.0, WebTorrent 1.9.7, MIT, see `vendor/LICENSES.md`). Routes: `#/`, `#/movies|series|anime`, `#/search/<q>`, `#/discover?…`, `#/title/<id>`, `#/watch/<id>[/<season>/<episode>]`, `#/person/<name>`, `#/studio/<id>`, `#/keyword/<id>`, `#/list`, `#/taste`, `#/welcome`, `#/settings`.
 - `scripts/dev.mjs` — local preview on :8888 with `/api/*` proxied to the backend (default `http://localhost:48310/movierex`, the opc-remote server); sends the `/browse/*` headers of `netlify.toml` (same CSP as production). It copies `site/` at start: restart it after edits.
 - `.opencontext/` — the opc notebook of this repo (redflags, tasks, sessions, testing). The backend is **not** here: it is `opcremote.movierex` in `C:\work\my_work\my-tools\opc-remote\server`.
@@ -22,7 +22,7 @@ A static marketing/download site for the MovieRex Android app (serving an APK th
 
 ## Conventions and decisions
 - No framework on purpose. The site is one page, and the root-folder APK requirement is simplest with a copy-step build. Don't add a bundler unless the site grows.
-- Every download link points at `/movierex.apk` and has the class `js-download`. Its label element has the class `js-download-label`. `app.js` updates or disables these based on `apk.json`.
+- Every download link points at `/movierex.apk` and has the class `js-download`. Its label element has the class `js-download-label`. `app.js` updates or disables these based on `apk.json`. The emulator APK only gets the small `.js-apk-emulator` link under the hero (hidden unless `apk.json` `variants` has `x86_64`); never point a main button at it.
 - The titles in the "Trending" row (`app.js`) are made up for illustration. Never use real film names or artwork.
 - Colors live in CSS variables in `styles.css` (`--red: #e50914`, `--bg: #141414`).
 - Reference images through `/.netlify/images?url=/img/<file>&w=<w>&fm=webp`, not directly.
