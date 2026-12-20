@@ -1,0 +1,11 @@
+{
+  "name": "movierex-web",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "serve dist -l 4201"
+  },
+  "dependencies": {
+    "serve": "^14.2.4"
+  }
+}
