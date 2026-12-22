@@ -17,6 +17,19 @@
     Content-Disposition = "attachment; filename=\"MovieRex-emulator.apk\""
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Windows desktop build (2026-12-21): portable zip (unzip, run movierex.exe). Optional.
+[[headers]]
+  for = "/movierex-windows.zip"
+  [headers.values]
+    Content-Type = "application/zip"
+    Content-Disposition = "attachment; filename=\"MovieRex-windows.zip\""
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/desktop.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 [[headers]]
   for = "/apk.json"
   [headers.values]
@@ -30,6 +43,11 @@
 [[redirects]]
   from = "/download-emulator"
   to = "/movierex-emulator.apk"
+  status = 302
+
+[[redirects]]
+  from = "/download-windows"
+  to = "/movierex-windows.zip"
   status = 302
 
 # Web client (site/browse/): /api/* -> the MovieRex backend is written to dist/_redirects by

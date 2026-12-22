@@ -60,3 +60,16 @@ fetch('/apk.json', { cache: 'no-store' })
       emuRow.hidden = false
     }
   })
+
+// Windows desktop build (written by scripts/build.mjs): a small link, only when published
+fetch('/desktop.json', { cache: 'no-store' })
+  .then((r) => (r.ok ? r.json() : { available: false }))
+  .catch(() => ({ available: false }))
+  .then((d) => {
+    const rowEl = document.querySelector('.js-desktop')
+    if (!rowEl || !d.available) return
+    const link = rowEl.querySelector('.js-desktop-link')
+    link.href = d.url
+    link.textContent = `MovieRex for Windows · ${(d.sizeBytes / 1048576).toFixed(1)} MB`
+    rowEl.hidden = false
+  })

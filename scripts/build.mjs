@@ -67,3 +67,25 @@ if (api) {
 } else {
   console.warn('MOVIEREX_API_URL not set: /browse will show "service not reachable".')
 }
+
+// ---- Windows desktop build (2026-12-21): optional, mapped by EXACT file name in the repo root:
+//   MovieRex-windows.zip -> /movierex-windows.zip  (portable: unzip, run movierex.exe)
+// dist/desktop.json = {available, platform, format, url, sizeBytes, updatedAt, originalName};
+// site/app.js shows the "Windows" link only when available. Never mixed into apk.json.
+const DESKTOP = { name: 'movierex-windows.zip', out: 'movierex-windows.zip', url: '/movierex-windows.zip' }
+const zip = fs.readdirSync(root).find((f) => f.toLowerCase() === DESKTOP.name)
+let desktop = { available: false }
+if (zip) {
+  const stat = fs.statSync(path.join(root, zip))
+  // A Git LFS pointer (LFS not fetched) is a few hundred bytes: never publish it as the app.
+  if (stat.size < 1048576) {
+    console.warn(`${zip} is only ${stat.size} bytes (Git LFS pointer?): Windows download NOT published.`)
+  } else {
+    fs.copyFileSync(path.join(root, zip), path.join(out, DESKTOP.out))
+    desktop = { available: true, platform: 'windows-x64', format: 'zip', url: DESKTOP.url, sizeBytes: stat.size, updatedAt: builtAt, originalName: zip }
+    console.log(`Published ${zip} (${(stat.size / 1048576).toFixed(1)} MB) as ${DESKTOP.url}`)
+  }
+} else {
+  console.log('No MovieRex-windows.zip in the repo root: no Windows download (desktop.json available=false).')
+}
+fs.writeFileSync(path.join(out, 'desktop.json'), JSON.stringify(desktop, null, 2))
