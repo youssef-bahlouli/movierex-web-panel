@@ -17,6 +17,14 @@
     Content-Disposition = "attachment; filename=\"MovieRex-emulator.apk\""
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Third format (2026-12-22): the armeabi-v7a APK for cheap 32-bit Android TV boxes. Optional.
+[[headers]]
+  for = "/movierex-tv.apk"
+  [headers.values]
+    Content-Type = "application/vnd.android.package-archive"
+    Content-Disposition = "attachment; filename=\"MovieRex-tv.apk\""
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # Windows desktop build (2026-12-21): portable zip (unzip, run movierex.exe). Optional.
 [[headers]]
   for = "/movierex-windows.zip"
@@ -43,6 +51,12 @@
 [[redirects]]
   from = "/download-emulator"
   to = "/movierex-emulator.apk"
+  status = 302
+
+# Short link to type in a TV box's browser / the Downloader app.
+[[redirects]]
+  from = "/download-tv"
+  to = "/movierex-tv.apk"
   status = 302
 
 [[redirects]]

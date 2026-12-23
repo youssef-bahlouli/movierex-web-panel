@@ -1,5 +1,12 @@
 # Session Log
 
+## Session 5 — 2026-12-22 18:30 — TV-box (32-bit) download link (MovieRex Session 36, task #102)
+
+- `scripts/build.mjs`: third optional APK variant `{abi:'armeabi-v7a', label:'Android TV box (32-bit)', url:'/movierex-tv.apk'}` mapped from `MovieRex-tv.apk` (fallback `MovieRex-armeabi-v7a.apk`); legacy `apk.json` fields still = phone; the phone fallback for an unknown-named APK ignores the TV names.
+- `netlify.toml`: download headers for `/movierex-tv.apk`, redirect `/download-tv`. `site/index.html`: hidden `.js-apk-tv` row under the hero ("On an Android TV box? TV build (32-bit)"), FAQ "Does it work on an Android TV box?" (Downloader app / `movierex.netlify.app/download-tv`, 1 GB boxes may struggle with 4K/HEVC). `site/app.js`: shows the row with the size only when `variants` has `armeabi-v7a`. `AGENTS.md` updated.
+- Checks: `node --check site/app.js`; `node scripts/build.mjs` in temp copies with dummy APKs → 3 variants (TV published as `/movierex-tv.apk`) / 2 variants without it. Not browser-checked; the real TV APK reaches the panel with the next `apk_build.cmd --send-to-panel` (user).
+- Not done: commit / push / deploy (user).
+
 ## Session 4 — 2026-12-14 02:10 — Stremio path fixed (it never worked), plays-in-browser rule, live checks
 
 User: "work on these… work correctly" (attachment: opc ui "Blocked & high-priority work"). This project's open high tasks: #1 / #8 (browser checks), #2 (Torrentio from Railway), #7 (user's redeploy).

@@ -1,5 +1,6 @@
-// Assembles the static site into dist/ and publishes the two APK formats from the repo root
-// (phone arm64 -> /movierex.apk, emulator x86_64 -> /movierex-emulator.apk; see below).
+// Assembles the static site into dist/ and publishes up to three APK formats from the repo root
+// (phone arm64 -> /movierex.apk, emulator x86_64 -> /movierex-emulator.apk, TV box armeabi-v7a ->
+// /movierex-tv.apk; see below).
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -9,14 +10,17 @@ const out = path.join(root, 'dist')
 fs.rmSync(out, { recursive: true, force: true })
 fs.cpSync(path.join(root, 'site'), out, { recursive: true })
 
-// ---- APKs: two formats, mapped by FILE NAME (never by date):
+// ---- APKs: up to three formats, mapped by FILE NAME (never by date):
 //   phone     MovieRex.apk           (fallback MovieRex-arm64-v8a.apk) -> /movierex.apk
 //   emulator  MovieRex-emulator.apk  (fallback MovieRex-x86_64.apk)    -> /movierex-emulator.apk
+//   TV box    MovieRex-tv.apk        (fallback MovieRex-armeabi-v7a.apk) -> /movierex-tv.apk  (optional,
+//             2026-12-22: cheap Android TV boxes with a 32-bit userland; site/app.js shows a small link)
 // apk.json: variants[] + the legacy single-APK fields (available, originalName, sizeBytes,
 // updatedAt), which always describe the PHONE APK (site/app.js and older readers use them).
 const VARIANTS = [
   { abi: 'arm64-v8a', label: 'Phone (arm64)', url: '/movierex.apk', out: 'movierex.apk', names: ['movierex.apk', 'movierex-arm64-v8a.apk'] },
   { abi: 'x86_64', label: 'Emulator / PC (x86_64)', url: '/movierex-emulator.apk', out: 'movierex-emulator.apk', names: ['movierex-emulator.apk', 'movierex-x86_64.apk'] },
+  { abi: 'armeabi-v7a', label: 'Android TV box (32-bit)', url: '/movierex-tv.apk', out: 'movierex-tv.apk', names: ['movierex-tv.apk', 'movierex-armeabi-v7a.apk'] },
 ]
 
 const apks = fs.readdirSync(root).filter((f) => f.toLowerCase().endsWith('.apk'))
@@ -46,7 +50,7 @@ for (const v of VARIANTS) {
   console.log(`Published ${f} (${(stat.size / 1048576).toFixed(1)} MB) as ${v.url}`)
 }
 const ignored = apks.filter((f) => !used.has(f))
-if (ignored.length) console.warn(`Ignored APK(s): ${ignored.join(', ')} (only the two formats are published).`)
+if (ignored.length) console.warn(`Ignored APK(s): ${ignored.join(', ')} (only the known formats are published).`)
 
 const phone = variants.find((v) => v.abi === 'arm64-v8a')
 const info = phone

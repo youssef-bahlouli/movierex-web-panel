@@ -59,6 +59,15 @@ fetch('/apk.json', { cache: 'no-store' })
       link.textContent = `Emulator build (x86_64) · ${(emu.sizeBytes / 1048576).toFixed(1)} MB`
       emuRow.hidden = false
     }
+    // Third format: the armeabi-v7a APK for 32-bit TV boxes (discreet link, only when published)
+    const tv = (info.variants || []).find((v) => v.abi === 'armeabi-v7a')
+    const tvRow = document.querySelector('.js-apk-tv')
+    if (tv && tvRow) {
+      const link = tvRow.querySelector('.js-tv-link')
+      link.href = tv.url
+      link.textContent = `TV build (32-bit) · ${(tv.sizeBytes / 1048576).toFixed(1)} MB`
+      tvRow.hidden = false
+    }
   })
 
 // Windows desktop build (written by scripts/build.mjs): a small link, only when published
