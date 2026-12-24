@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "start": "serve dist -l 4201"
+    "start": "serve -s dist -l tcp://0.0.0.0:${PORT:-4201}"
   },
   "dependencies": {
     "serve": "^14.2.4"
