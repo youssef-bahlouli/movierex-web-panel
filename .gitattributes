@@ -1,2 +1,4 @@
 *.apk filter=lfs diff=lfs merge=lfs -text
 MovieRex-windows.zip filter=lfs diff=lfs merge=lfs -text
+
+.lfs-cache/
