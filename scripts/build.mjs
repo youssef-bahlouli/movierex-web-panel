@@ -3,12 +3,52 @@
 // /movierex-tv.apk; see below).
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 
 const root = process.cwd()
 const out = path.join(root, 'dist')
 
 fs.rmSync(out, { recursive: true, force: true })
 fs.cpSync(path.join(root, 'site'), out, { recursive: true })
+
+// ---- Git LFS: hosts that clone without LFS (e.g. Homedroid) only get ~130-byte pointer files.
+// realFile() returns the path of the real file: the root file itself, or, for a pointer, a copy
+// downloaded from GitHub, checked against the pointer's sha256 and cached in .lfs-cache/.
+// Returns null when the download fails, so a pointer is never published as an app.
+const LFS_BASE = process.env.LFS_MEDIA_URL || 'https://media.githubusercontent.com/media/youssef-bahlouli/movierex-web-panel/main'
+const cache = path.join(root, '.lfs-cache')
+async function sha256(file) {
+  const h = crypto.createHash('sha256')
+  for await (const chunk of fs.createReadStream(file)) h.update(chunk)
+  return h.digest('hex')
+}
+async function realFile(name) {
+  const file = path.join(root, name)
+  if (fs.statSync(file).size > 1024) return file
+  const text = fs.readFileSync(file, 'utf8')
+  if (!text.startsWith('version https://git-lfs')) return file
+  const oid = text.match(/oid sha256:([0-9a-f]{64})/)?.[1]
+  if (!oid) return null
+  const cached = path.join(cache, oid)
+  if (fs.existsSync(cached)) return cached
+  const tmp = `${cached}.tmp`
+  try {
+    console.log(`${name} is a Git LFS pointer: downloading the real file...`)
+    fs.mkdirSync(cache, { recursive: true })
+    const res = await fetch(`${LFS_BASE}/${encodeURIComponent(name)}`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(tmp))
+    if ((await sha256(tmp)) !== oid) throw new Error('checksum mismatch (is this checkout up to date with main?)')
+    fs.renameSync(tmp, cached)
+    return cached
+  } catch (e) {
+    fs.rmSync(tmp, { force: true })
+    console.warn(`${name}: LFS download failed (${e.message}). NOT published.`)
+    return null
+  }
+}
 
 // ---- APKs: up to three formats, mapped by FILE NAME (never by date):
 //   phone     MovieRex.apk           (fallback MovieRex-arm64-v8a.apk) -> /movierex.apk
@@ -44,8 +84,10 @@ for (const v of VARIANTS) {
     continue
   }
   used.add(f)
-  const stat = fs.statSync(path.join(root, f))
-  fs.copyFileSync(path.join(root, f), path.join(out, v.out))
+  const src = await realFile(f)
+  if (!src) continue
+  const stat = fs.statSync(src)
+  fs.copyFileSync(src, path.join(out, v.out))
   variants.push({ abi: v.abi, label: v.label, url: v.url, sizeBytes: stat.size, updatedAt: builtAt, originalName: f })
   console.log(`Published ${f} (${(stat.size / 1048576).toFixed(1)} MB) as ${v.url}`)
 }
@@ -80,12 +122,10 @@ const DESKTOP = { name: 'movierex-windows.zip', out: 'movierex-windows.zip', url
 const zip = fs.readdirSync(root).find((f) => f.toLowerCase() === DESKTOP.name)
 let desktop = { available: false }
 if (zip) {
-  const stat = fs.statSync(path.join(root, zip))
-  // A Git LFS pointer (LFS not fetched) is a few hundred bytes: never publish it as the app.
-  if (stat.size < 1048576) {
-    console.warn(`${zip} is only ${stat.size} bytes (Git LFS pointer?): Windows download NOT published.`)
-  } else {
-    fs.copyFileSync(path.join(root, zip), path.join(out, DESKTOP.out))
+  const src = await realFile(zip)
+  if (src) {
+    const stat = fs.statSync(src)
+    fs.copyFileSync(src, path.join(out, DESKTOP.out))
     desktop = { available: true, platform: 'windows-x64', format: 'zip', url: DESKTOP.url, sizeBytes: stat.size, updatedAt: builtAt, originalName: zip }
     console.log(`Published ${zip} (${(stat.size / 1048576).toFixed(1)} MB) as ${DESKTOP.url}`)
   }
